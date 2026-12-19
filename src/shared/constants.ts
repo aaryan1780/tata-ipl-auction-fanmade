@@ -140,6 +140,7 @@ export interface ModeRules {
   maxWickets: number;
   impactPlayerAllowed: boolean;
   maxRecallsPerTeam: number;
+  minReservePerSlotLakhs: number;
 }
 
 export const AUCTION_MODE_RULES: Record<AuctionMode, ModeRules> = {
@@ -159,6 +160,7 @@ export const AUCTION_MODE_RULES: Record<AuctionMode, ModeRules> = {
     maxWickets: 10,
     impactPlayerAllowed: true,
     maxRecallsPerTeam: 3,
+    minReservePerSlotLakhs: 30,
   },
   sprint5: {
     mode: 'sprint5',
@@ -176,6 +178,7 @@ export const AUCTION_MODE_RULES: Record<AuctionMode, ModeRules> = {
     maxWickets: 4,
     impactPlayerAllowed: false,
     maxRecallsPerTeam: 3,
+    minReservePerSlotLakhs: 50,
   },
   legends: {
     mode: 'legends',
@@ -193,6 +196,7 @@ export const AUCTION_MODE_RULES: Record<AuctionMode, ModeRules> = {
     maxWickets: 10,
     impactPlayerAllowed: false,
     maxRecallsPerTeam: 3,
+    minReservePerSlotLakhs: 50,
   },
 };
 

@@ -681,6 +681,21 @@ const LEGENDS_PLAYERS: SeedRow[] = [
   ['Jofra Archer (Prime)', 'England', 'Fast bowler', 'Right-hand', 'Right-arm fast', null, 200, true, 'All-Time Legends', [], 50, 93, 88, 'Hot', '2018–Present'],
   ['Mitchell Starc (Prime)', 'Australia', 'Swing bowler', 'Left-hand', 'Left-arm fast', null, 200, true, 'All-Time Legends', [], 48, 93, 82, 'Hot', '2014–Present'],
   ['Pat Cummins (Prime)', 'Australia', 'Fast bowler', 'Right-hand', 'Right-arm fast', null, 200, true, 'All-Time Legends', [], 70, 91, 86, 'Hot', '2014–Present'],
+  ['Wasim Jaffer', 'India', 'Opening batter', 'Right-hand', 'None', null, 50, true, 'All-Time Legends', [], 79, 12, 80, 'Steady', '2008–2009'],
+  ['Swapnil Asnodkar', 'India', 'Opening batter', 'Right-hand', 'None', null, 50, true, 'All-Time Legends', [], 80, 12, 80, 'Good', '2008–2011'],
+  ['Paul Valthaty', 'India', 'Opening batter', 'Right-hand', 'Right-arm medium', null, 50, true, 'All-Time Legends', [], 81, 56, 80, 'Good', '2009–2013'],
+  ['Manvinder Bisla', 'India', 'Wicketkeeper', 'Right-hand', 'None', null, 50, true, 'All-Time Legends', [], 80, 10, 82, 'Good', '2009–2015'],
+  ['Saurabh Tiwary', 'India', 'Middle-order batter', 'Left-hand', 'None', null, 50, true, 'All-Time Legends', [], 82, 12, 80, 'Good', '2008–2021'],
+  ['Abhishek Nayar', 'India', 'Batting all-rounder', 'Left-hand', 'Right-arm medium', null, 50, true, 'All-Time Legends', [], 78, 66, 82, 'Steady', '2008–2014'],
+  ['Venugopal Rao', 'India', 'Middle-order batter', 'Right-hand', 'Right-arm off-break', null, 50, true, 'All-Time Legends', [], 80, 32, 82, 'Steady', '2008–2014'],
+  ['Tirumalasetti Suman', 'India', 'Middle-order batter', 'Right-hand', 'Right-arm off-break', null, 50, true, 'All-Time Legends', [], 79, 44, 80, 'Steady', '2009–2013'],
+  ['Pragyan Ojha (2010)', 'India', 'Left-arm spinner', 'Left-hand', 'Left-arm orthodox', null, 75, true, 'All-Time Legends', [], 20, 88, 78, 'Hot', '2008–2015'],
+  ['Shreevats Goswami', 'India', 'Wicketkeeper', 'Left-hand', 'None', null, 50, true, 'All-Time Legends', [], 76, 10, 84, 'Steady', '2008–2020'],
+  ['Joginder Sharma', 'India', 'Bowling all-rounder', 'Right-hand', 'Right-arm medium-fast', null, 50, true, 'All-Time Legends', [], 64, 80, 78, 'Good', '2008–2011'],
+  ['Lakshmipathy Balaji (2012)', 'India', 'Death bowler', 'Right-hand', 'Right-arm medium-fast', null, 75, true, 'All-Time Legends', [], 22, 85, 76, 'Good', '2008–2014'],
+  ['Siddharth Trivedi', 'India', 'Swing bowler', 'Right-hand', 'Right-arm medium', null, 50, true, 'All-Time Legends', [], 24, 84, 78, 'Good', '2008–2013'],
+  ['Manpreet Gony', 'India', 'Fast bowler', 'Right-hand', 'Right-arm medium-fast', null, 50, true, 'All-Time Legends', [], 38, 82, 76, 'Steady', '2008–2017'],
+  ['Pankaj Singh', 'India', 'Swing bowler', 'Right-hand', 'Right-arm fast-medium', null, 50, true, 'All-Time Legends', [], 24, 81, 76, 'Steady', '2008–2012'],
 ];
 
 function main() {

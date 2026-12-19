@@ -168,12 +168,14 @@ export function buildDerivedRatings(input: RatingSeedInput): DerivedRatings {
 
   const isPrimaryBowler =
     input.bowlingCategory !== 'none' && bowl >= 55;
+  const isAllRounder =
+    input.role.includes('all-rounder') || (bat >= 65 && bowl >= 65);
   const overall = clamp(
-    input.role.includes('all-rounder')
-      ? bat * 0.52 + bowl * 0.44 + field * 0.04
+    isAllRounder
+      ? bat * 0.50 + bowl * 0.42 + field * 0.08
       : isPrimaryBowler && bat < 55
-      ? bowl * 0.78 + bat * 0.16 + field * 0.06
-      : bat * 0.78 + bowl * 0.14 + field * 0.08,
+      ? bowl * 0.90 + field * 0.10
+      : bat * 0.90 + field * 0.10,
     40,
     98
   );
