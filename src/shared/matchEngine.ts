@@ -118,7 +118,7 @@ function createInningsState(
 }
 
 export function deriveMatchConditions(
-  homeTeam: FranchiseCode,
+  _homeTeam: FranchiseCode,
   venue: Venue,
   isNightMatch: boolean,
   seasonRuleYear: 2023 | 2024 | 2025,
@@ -648,7 +648,6 @@ export function stepNextBall(
   }
 
   const rules = AUCTION_MODE_RULES[match.mode];
-  const battingXI = match.teamXIs[inn.battingTeam];
   const bowlingXI = match.teamXIs[inn.bowlingTeam];
 
   // Select bowler at start of over
@@ -1155,7 +1154,6 @@ export function stepNextOver(
 
   while (match.status === 'in_progress' && guard < 30) {
     guard++;
-    const inn = match.currentInnings === 1 ? match.innings1 : match.innings2!;
     if (match.currentInnings !== startInnings) break;
     match = stepNextBall(match, venue, playerMap, guard === 1 ? manualBowlerId : undefined);
     const afterInn = match.currentInnings === 1 ? match.innings1 : match.innings2!;

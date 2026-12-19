@@ -404,7 +404,6 @@ export function recordCompletedMatchInTournament(
   );
   if (!leaguePending) {
     const q1 = nextFixtures.find((f) => f.stage === 'qualifier1')!;
-    const elim = nextFixtures.find((f) => f.stage === 'eliminator')!;
     const q2 = nextFixtures.find((f) => f.stage === 'qualifier2')!;
     const fin = nextFixtures.find((f) => f.stage === 'final')!;
 

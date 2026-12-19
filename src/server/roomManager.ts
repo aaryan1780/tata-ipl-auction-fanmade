@@ -5,7 +5,6 @@ import {
   markTeamPassed,
   placeBid,
   recallUnsoldPlayer,
-  resolveCurrentLot,
   tickAuctionCountdown,
 } from '../shared/auctionEngine.js';
 import { pickAIRecallCandidate, pickNextAIBidder } from '../shared/aiManager.js';

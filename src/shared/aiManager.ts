@@ -1,7 +1,6 @@
 import {
   AUCTION_MODE_RULES,
   FRANCHISES,
-  MIN_PLAYER_RESERVE_LAKHS,
 } from './constants.js';
 import {
   advanceToNextLot,
