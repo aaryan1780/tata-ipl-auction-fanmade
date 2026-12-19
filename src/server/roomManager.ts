@@ -145,6 +145,7 @@ export class RoomManager {
       },
       auctionState,
       squads: createEmptySquads(),
+      chatMessages: [],
       createdAt: now,
       updatedAt: now,
     };
@@ -500,6 +501,31 @@ export class RoomManager {
       isReady: true,
       managerName: `${targetFranchise} AI (Sub)`,
     };
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  sendChatMessage(
+    roomCode: string,
+    clientId: string,
+    text: string
+  ): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    const p = room.participants[clientId];
+    if (!p) return { ok: false, error: 'Not a room participant.' };
+    const trimmed = text.trim().slice(0, 240);
+    if (!trimmed) return { ok: false, error: 'Message cannot be empty.' };
+
+    const msg = {
+      id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      clientId,
+      managerName: p.managerName,
+      franchise: p.franchise,
+      text: trimmed,
+      timestamp: Date.now(),
+    };
+    room.chatMessages = [...(room.chatMessages ?? []), msg].slice(-100);
     this.persistAndEmit(room);
     return { ok: true };
   }

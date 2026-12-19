@@ -6,65 +6,71 @@ interface TeamBadgeProps {
   franchise: FranchiseCode;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   showCode?: boolean;
+  variant?: 'pill' | 'crest';
 }
 
-const SIZE_MAP = {
-  xs: 24,
-  sm: 32,
-  md: 44,
-  lg: 60,
-};
-
 /**
- * Original geometric SVG crests for each of the 10 IPL franchises.
+ * Compact broadcast-style team color pills matching the reference auction console,
+ * plus crest sizing for hero/championship banners.
  */
 export const TeamBadge: React.FC<TeamBadgeProps> = ({
   franchise,
   size = 'md',
   showCode = true,
+  variant = 'pill',
 }) => {
   const f = FRANCHISE_MAP[franchise];
-  const px = SIZE_MAP[size];
+  const isLightPrimary = franchise === 'CSK';
+  if (variant === 'crest' || size === 'md' || size === 'lg') {
+    const px = size === 'lg' ? 60 : size === 'md' ? 44 : size === 'sm' ? 32 : 24;
+    return (
+      <img
+        src={`/team-logos/${franchise}.png`}
+        alt={f.name}
+        title={f.name}
+        width={px}
+        height={px}
+        className="shrink-0 object-contain"
+        onError={(event) => {
+          event.currentTarget.style.display = 'none';
+        }}
+      />
+    );
+  }
+
+  if (variant === 'pill' && (size === 'xs' || size === 'sm')) {
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-md font-bold tracking-wide select-none uppercase ${
+          size === 'xs'
+            ? 'h-5 min-w-[38px] px-1.5 text-[10px]'
+            : 'h-6 min-w-[44px] px-2 text-[11px]'
+        }`}
+        style={{
+          backgroundColor: f.primaryColor,
+          color: isLightPrimary ? '#0b0e13' : '#ffffff',
+          border: `1px solid ${f.accentColor}44`,
+        }}
+        title={`${f.name} (${f.code})`}
+      >
+        {showCode ? f.code : ''}
+      </span>
+    );
+  }
+
+  const dims = 'h-7 w-7 text-[10px] rounded-md';
 
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-xl font-display font-bold shadow-md select-none"
+      className={`inline-flex shrink-0 items-center justify-center font-extrabold tracking-wide shadow-md select-none ${dims}`}
       style={{
-        width: px,
-        height: px,
         background: `linear-gradient(145deg, ${f.primaryColor}, ${f.secondaryColor})`,
-        border: `1.5px solid ${f.accentColor}88`,
-        color: '#ffffff',
+        color: isLightPrimary ? '#0b0e13' : '#ffffff',
+        border: `1.5px solid ${f.accentColor}66`,
       }}
       title={`${f.name} (${f.code})`}
     >
-      <svg
-        viewBox="0 0 40 40"
-        className="h-full w-full p-0.5"
-        aria-hidden="true"
-      >
-        <polygon
-          points="20,2 36,10 33,29 20,38 7,29 4,10"
-          fill="rgba(8,13,26,0.35)"
-          stroke={f.accentColor}
-          strokeOpacity="0.65"
-          strokeWidth="1.5"
-        />
-        {showCode && (
-          <text
-            x="20"
-            y="24"
-            textAnchor="middle"
-            fill="#ffffff"
-            fontSize={f.code.length > 3 ? '9.5' : '11.5'}
-            fontWeight="800"
-            fontFamily="Rajdhani, sans-serif"
-            letterSpacing="0.4"
-          >
-            {f.code}
-          </text>
-        )}
-      </svg>
+      {showCode ? f.code : ''}
     </span>
   );
 };

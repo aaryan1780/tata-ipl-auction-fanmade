@@ -58,6 +58,8 @@ export interface PhaseSplit {
   strikeRate?: number | null;
   wickets?: number | null;
   economy?: number | null;
+  bowlBalls?: number | null;
+  bowlRuns?: number | null;
 }
 
 export interface MatchupSplit {
@@ -66,6 +68,19 @@ export interface MatchupSplit {
   dismissals?: number | null;
   strikeRate?: number | null;
   economy?: number | null;
+  wickets?: number | null;
+}
+
+export interface VenueSplit {
+  venueId: string;
+  matches: number;
+  runs: number;
+  ballsFaced: number;
+  strikeRate: number | null;
+  wickets: number;
+  ballsBowled: number;
+  runsConceded: number;
+  economy: number | null;
 }
 
 export interface SeasonStat {
@@ -73,28 +88,49 @@ export interface SeasonStat {
   team?: string;
   matches: number;
   innings?: number | null;
+  notOuts?: number | null;
   runs?: number | null;
+  ballsFaced?: number | null;
   battingAvg?: number | null;
   strikeRate?: number | null;
+  highestScore?: string | null;
+  fours?: number | null;
+  sixes?: number | null;
+  fifties?: number | null;
+  hundreds?: number | null;
+  ducks?: number | null;
+  bowlingInnings?: number | null;
+  ballsBowled?: number | null;
+  runsConceded?: number | null;
   wickets?: number | null;
   economy?: number | null;
+  bowlingAvg?: number | null;
+  bowlingStrikeRate?: number | null;
+  bestBowling?: string | null;
+  fourWickets?: number | null;
+  fiveWickets?: number | null;
+  catches?: number | null;
+  runOuts?: number | null;
+  stumpings?: number | null;
 }
 
-export interface HistoricalStats {
-  matches: number | null;
-  innings: number | null;
-  runs: number | null;
-  battingAvg: number | null;
+export interface WindowSummaryStats {
+  matches: number;
+  innings: number;
+  runs: number;
+  ballsFaced: number;
   strikeRate: number | null;
-  highestScore: string | null;
-  fifties: number | null;
-  hundreds: number | null;
-  wickets: number | null;
-  bowlingAvg: number | null;
+  battingAvg: number | null;
+  fours: number;
+  sixes: number;
+  wickets: number;
+  ballsBowled: number;
+  runsConceded: number;
   economy: number | null;
-  bowlingStrikeRate: number | null;
-  bestBowling: string | null;
-  recentSeasons: SeasonStat[];
+  bowlingAvg: number | null;
+  boundaryPct: number | null;
+  dotBallPct: number | null;
+  dismissalFreq: number | null;
   phaseStats: {
     powerplay: PhaseSplit | null;
     middle: PhaseSplit | null;
@@ -103,6 +139,56 @@ export interface HistoricalStats {
   matchupStats: {
     vsPace: MatchupSplit | null;
     vsSpin: MatchupSplit | null;
+    vsLeftArm: MatchupSplit | null;
+    vsRightArm: MatchupSplit | null;
+    vsLeftHand: MatchupSplit | null;
+    vsRightHand: MatchupSplit | null;
+  };
+}
+
+export interface HistoricalStats {
+  matches: number | null;
+  innings: number | null;
+  notOuts?: number | null;
+  runs: number | null;
+  ballsFaced?: number | null;
+  battingAvg: number | null;
+  strikeRate: number | null;
+  highestScore: string | null;
+  fours?: number | null;
+  sixes?: number | null;
+  fifties: number | null;
+  hundreds: number | null;
+  ducks?: number | null;
+  bowlingInnings?: number | null;
+  ballsBowled?: number | null;
+  runsConceded?: number | null;
+  wickets: number | null;
+  bowlingAvg: number | null;
+  economy: number | null;
+  bowlingStrikeRate: number | null;
+  bestBowling: string | null;
+  fourWickets?: number | null;
+  fiveWickets?: number | null;
+  catches?: number | null;
+  runOuts?: number | null;
+  stumpings?: number | null;
+  boundaryPct?: number | null;
+  dotBallPct?: number | null;
+  dismissalFreq?: number | null;
+  recentSeasons: SeasonStat[];
+  recentWindow2023Plus?: WindowSummaryStats | null;
+  venueStats?: VenueSplit[];
+  phaseStats: {
+    powerplay: PhaseSplit | null;
+    middle: PhaseSplit | null;
+    death: PhaseSplit | null;
+  };
+  matchupStats: {
+    vsPace: MatchupSplit | null;
+    vsSpin: MatchupSplit | null;
+    vsLeftArm?: MatchupSplit | null;
+    vsRightArm?: MatchupSplit | null;
     vsLeftHand: MatchupSplit | null;
     vsRightHand: MatchupSplit | null;
   };
@@ -112,6 +198,7 @@ export interface HistoricalStats {
     status: 'starter-curated' | 'cricsheet-imported' | 'custom-imported';
     lastUpdated: string;
     notes: string;
+    seasonsCovered?: number[];
   };
 }
 
@@ -136,10 +223,13 @@ export interface DerivedRatings {
   formModifier: number;
   isEstimated: boolean;
   ratingSource: string;
+  specialties?: string[];
+  sampleSizeBalls?: number;
 }
 
 export interface Player {
   id: string;
+  cricsheetId?: string;
   name: string;
   initials: string;
   country: string;
@@ -152,13 +242,24 @@ export interface Player {
   bowlingStyle: string;
   bowlingCategory: BowlingCategory;
   age: number | null;
+  dateOfBirth?: string | null;
   basePriceLakhs: number;
   pool: 'modern' | 'legends';
   auctionSet: AuctionSetCategory;
   ipl2023To2025Teams?: FranchiseCode[];
+  seasonsPlayed?: number[];
   era?: string;
   historicalStats: HistoricalStats;
   derivedRatings: DerivedRatings;
+}
+
+export interface ChatMessage {
+  id: string;
+  clientId: string;
+  managerName: string;
+  franchise: FranchiseCode | null;
+  text: string;
+  timestamp: number;
 }
 
 export type AIPersonality =
@@ -565,6 +666,7 @@ export interface MultiplayerRoomState {
   participants: Record<string, MultiplayerParticipant>;
   auctionState: AuctionState;
   squads: Record<FranchiseCode, SquadLineup>;
+  chatMessages?: ChatMessage[];
   createdAt: string;
   updatedAt: string;
 }

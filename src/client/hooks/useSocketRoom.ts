@@ -202,6 +202,18 @@ export function useSocketRoom() {
     [clientId, emitWithAck, room]
   );
 
+  const sendChatMessage = useCallback(
+    async (text: string) => {
+      if (!room || !text.trim()) return;
+      return emitWithAck<{ ok: boolean; error?: string }>('room:chat', {
+        roomCode: room.roomCode,
+        clientId,
+        text,
+      });
+    },
+    [clientId, emitWithAck, room]
+  );
+
   const leaveRoom = useCallback(() => {
     socketRef.current?.disconnect();
     socketRef.current = null;
@@ -232,6 +244,7 @@ export function useSocketRoom() {
     recallPlayer,
     completeAuction,
     replaceWithAI,
+    sendChatMessage,
     leaveRoom,
   };
 }

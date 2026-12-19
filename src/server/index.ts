@@ -270,6 +270,16 @@ export function createAppServer(options?: {
       }
     );
 
+    socket.on(
+      'room:chat',
+      (
+        payload: { roomCode: string; clientId: string; text: string },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(roomManager.sendChatMessage(payload.roomCode, payload.clientId, payload.text));
+      }
+    );
+
     socket.on('disconnect', () => {
       if (boundRoomCode && boundClientId) {
         roomManager.markDisconnected(boundRoomCode, boundClientId);

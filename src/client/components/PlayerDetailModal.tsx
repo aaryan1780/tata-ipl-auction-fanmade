@@ -184,6 +184,32 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
             </div>
           </div>
 
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <section className="arena-section">
+              <h2 className="arena-section-title">Fielding</h2>
+              <p className="text-sm text-slate-300">
+                Catches {statOrMissing(player.historicalStats.catches)} · Run-outs {statOrMissing(player.historicalStats.runOuts)} · Stumpings {statOrMissing(player.historicalStats.stumpings)}
+              </p>
+            </section>
+            <section className="arena-section">
+              <h2 className="arena-section-title">Matchups</h2>
+              {Object.entries(player.historicalStats.matchupStats).map(([key, split]) => split && (
+                <p key={key} className="text-xs text-slate-300">
+                  {key} · {statOrMissing(split.balls)} balls · SR {statOrMissing(split.strikeRate)} · Econ {statOrMissing(split.economy)}
+                </p>
+              ))}
+            </section>
+          </div>
+          {!!player.historicalStats.venueStats?.length && (
+            <section className="arena-section mt-4">
+              <h2 className="arena-section-title">Venue statistics</h2>
+              {player.historicalStats.venueStats.map(v => (
+                <p key={v.venueId} className="text-xs text-slate-300">
+                  {v.venueId} · {v.matches} matches · {v.runs} runs · {v.wickets} wickets
+                </p>
+              ))}
+            </section>
+          )}
           {player.historicalStats.recentSeasons.length > 0 && (
             <div className="mt-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">

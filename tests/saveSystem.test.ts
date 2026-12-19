@@ -59,9 +59,10 @@ describe('saveSystem and cricsheet importer', () => {
     expect(kohli.historicalStats.dataProvenance.status).toBe('cricsheet-imported');
     expect(kohli.derivedRatings.isEstimated).toBe(false);
 
-    // Unmatched player remains untouched with missing data clearly preserved
+    // Unmatched players retain their existing verified or estimated data.
     const bumrah = result.updatedPlayers.find((p) => p.name === 'Jasprit Bumrah')!;
-    expect(bumrah.historicalStats.runs).toBeNull();
-    expect(bumrah.derivedRatings.isEstimated).toBe(true);
+    const original = players.find((p) => p.name === 'Jasprit Bumrah')!;
+    expect(bumrah.historicalStats).toEqual(original.historicalStats);
+    expect(bumrah.derivedRatings).toEqual(original.derivedRatings);
   });
 });

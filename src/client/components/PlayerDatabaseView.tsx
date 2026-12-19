@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, ArrowUpDown, Search, Upload } from 'lucide-react';
-import { ALL_PLAYING_ROLES, formatCurrencyLakhs } from '@shared/constants';
+import { ALL_PLAYING_ROLES, FRANCHISES, formatCurrencyLakhs } from '@shared/constants';
 import {
   filterPlayers,
   importCricsheetMatchesIntoPlayers,
@@ -8,7 +8,7 @@ import {
   type CricsheetMatchJSON,
   type PlayerSortField,
 } from '@shared/playerDb';
-import type { Player, PlayingRole } from '@shared/types';
+import type { FranchiseCode, Player, PlayingRole } from '@shared/types';
 
 interface PlayerDatabaseViewProps {
   players: Player[];
@@ -26,6 +26,10 @@ export const PlayerDatabaseView: React.FC<PlayerDatabaseViewProps> = ({
   const [role, setRole] = useState<PlayingRole | 'all'>('all');
   const [country, setCountry] = useState<string>('all');
   const [season, setSeason] = useState<number | 'all'>('all');
+  const [franchise, setFranchise] = useState<FranchiseCode | 'all'>('all');
+  const [battingHand, setBattingHand] = useState<'all' | 'Right-hand' | 'Left-hand'>('all');
+  const [bowlingCategory, setBowlingCategory] = useState<'all' | 'pace' | 'spin' | 'none'>('all');
+  const [overseas, setOverseas] = useState<'all' | 'domestic' | 'overseas'>('all');
   const [sortField, setSortField] = useState<PlayerSortField>('overall');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [importMsg, setImportMsg] = useState<string | null>(null);
@@ -42,9 +46,10 @@ export const PlayerDatabaseView: React.FC<PlayerDatabaseViewProps> = ({
       role,
       country,
       season,
+      franchise, battingHand, bowlingCategory, overseas,
     });
     return sortPlayers(f, { field: sortField, direction: sortDir });
-  }, [players, search, pool, role, country, season, sortField, sortDir]);
+  }, [players, search, pool, role, country, season, franchise, battingHand, bowlingCategory, overseas, sortField, sortDir]);
 
   const toggleSort = (field: PlayerSortField) => {
     if (sortField === field) {
@@ -192,6 +197,24 @@ export const PlayerDatabaseView: React.FC<PlayerDatabaseViewProps> = ({
               <option value="2023">2023</option>
             </select>
           </div>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <select aria-label="Franchise" value={franchise} onChange={e => setFranchise(e.target.value as FranchiseCode | 'all')} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm">
+            <option value="all">All franchises</option>
+            {FRANCHISES.map(f => <option key={f.code} value={f.code}>{f.name}</option>)}
+          </select>
+          <select aria-label="Batting hand" value={battingHand} onChange={e => setBattingHand(e.target.value as typeof battingHand)} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm">
+            <option value="all">All batting hands</option><option value="Right-hand">Right-hand</option><option value="Left-hand">Left-hand</option>
+          </select>
+          <select aria-label="Bowling category" value={bowlingCategory} onChange={e => setBowlingCategory(e.target.value as typeof bowlingCategory)} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm">
+            <option value="all">All bowling types</option><option value="pace">Pace</option><option value="spin">Spin</option><option value="none">None</option>
+          </select>
+          <select aria-label="Eligibility" value={overseas} onChange={e => setOverseas(e.target.value as typeof overseas)} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm">
+            <option value="all">All eligibility</option><option value="domestic">Domestic</option><option value="overseas">Overseas</option>
+          </select>
+          <select aria-label="Sort players" value={sortField} onChange={e => { setSortField(e.target.value as PlayerSortField); setSortDir(e.target.value === 'economy' || e.target.value === 'name' ? 'asc' : 'desc'); }} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-sm">
+            {([['overall','Overall rating'],['runs','Runs'],['wickets','Wickets'],['strikeRate','Strike rate'],['economy','Economy'],['name','Name'],['basePriceLakhs','Base price']] as const).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </div>
       </div>
 

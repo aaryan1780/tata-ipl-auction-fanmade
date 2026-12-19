@@ -695,16 +695,28 @@ export function stepNextBall(
   const matchupBat =
     bowler.bowlingCategory === 'pace'
       ? striker.derivedRatings.vsPace
-      : bowler.derivedRatings.vsSpin;
+      : striker.derivedRatings.vsSpin;
   const matchupBowl =
     striker.battingHand === 'Left-hand'
       ? bowler.derivedRatings.vsLeftHand
       : bowler.derivedRatings.vsRightHand;
 
+  // Sample-size-adjusted venue suitability from verified Cricsheet venue records
+  const batVenueRec = striker.historicalStats.venueStats?.find((v) => v.venueId === venue.id);
+  const batVenueBoost =
+    batVenueRec && batVenueRec.ballsFaced >= 30 && batVenueRec.strikeRate && striker.historicalStats.strikeRate
+      ? 1 + Math.max(-0.04, Math.min(0.05, ((batVenueRec.strikeRate - striker.historicalStats.strikeRate) / 250) * (batVenueRec.ballsFaced / (batVenueRec.ballsFaced + 60))))
+      : 1.0;
+  const bowlVenueRec = bowler.historicalStats.venueStats?.find((v) => v.venueId === venue.id);
+  const bowlVenueBoost =
+    bowlVenueRec && bowlVenueRec.ballsBowled >= 30 && bowlVenueRec.economy && bowler.historicalStats.economy
+      ? 1 + Math.max(-0.04, Math.min(0.05, ((bowler.historicalStats.economy - bowlVenueRec.economy) / 14) * (bowlVenueRec.ballsBowled / (bowlVenueRec.ballsBowled + 60))))
+      : 1.0;
+
   const batSkill =
-    (batPhaseSkill * 0.65 + matchupBat * 0.35) * striker.derivedRatings.formModifier;
+    (batPhaseSkill * 0.65 + matchupBat * 0.35) * striker.derivedRatings.formModifier * batVenueBoost;
   const bowlSkill =
-    (bowlPhaseSkill * 0.65 + matchupBowl * 0.35) * bowler.derivedRatings.formModifier;
+    (bowlPhaseSkill * 0.65 + matchupBowl * 0.35) * bowler.derivedRatings.formModifier * bowlVenueBoost;
 
   // Home ground subtle advantage
   const batHomeBoost = venue.homeFranchises.includes(inn.battingTeam) ? 1.02 : 1.0;

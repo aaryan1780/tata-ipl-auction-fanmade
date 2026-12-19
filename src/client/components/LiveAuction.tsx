@@ -11,7 +11,6 @@ import {
   SkipForward,
   Users,
   WifiOff,
-  Zap,
 } from 'lucide-react';
 import {
   canTeamBid,
@@ -41,7 +40,7 @@ interface LiveAuctionProps {
   isMultiplayer: boolean;
   multiplayerRoom?: MultiplayerRoomState | null;
   clientId?: string;
-  mpError?: string | null;
+  mpError?: string | null;  onSendChat?: (text: string) => Promise<{ ok: boolean; error?: string } | undefined>;
   onPlaceBid: () => void;
   onPass: () => void;
   onTogglePause: () => void;
@@ -69,7 +68,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   isMultiplayer,
   multiplayerRoom,
   clientId,
-  mpError,
+  mpError,  onSendChat,
   onPlaceBid,
   onPass,
   onTogglePause,
@@ -89,7 +88,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   onReplaceDisconnectedAI,
 }) => {
   const [copiedInvite, setCopiedInvite] = useState(false);
-  const [recallFilter, setRecallFilter] = useState('');
+  const [recallFilter, setRecallFilter] = useState('');  const [feedTab, setFeedTab] = useState<'activity' | 'chat'>('activity');  const [chatDraft, setChatDraft] = useState('');  const [chatError, setChatError] = useState('');
 
   const rules = AUCTION_MODE_RULES[auctionState.config.mode];
   const isHost = !isMultiplayer || multiplayerRoom?.hostClientId === clientId;
@@ -476,7 +475,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
     : null;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-4">
+    <div className="arena-shell">
       {/* Top Broadcast Bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
@@ -558,15 +557,15 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
       )}
 
       {/* 3-Column Desktop Broadcast Layout */}
-      <div className="grid gap-4 lg:grid-cols-[285px_minmax(0,1fr)_300px]">
+      <div className="arena-layout">
         {/* LEFT PANEL: Teams & Purses */}
         <aside
-          aria-label="Franchise Purses and Squad Counts"
-          className="broadcast-card order-2 rounded-2xl p-3.5 lg:order-1"
+          aria-label="Clubs (10) and Squad Counts"
+          className="arena-clubs"
         >
           <div className="mb-2.5 flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Franchise Purses
+              Clubs (10)
             </h2>
             <span className="text-[11px] text-slate-400">
               Max {rules.maxSquad} / {rules.maxOverseasSquad} OS
@@ -601,10 +600,10 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                     onClick={() => onOpenTeamSquads(f.code)}
                     className="flex min-w-0 items-center gap-2 text-left"
                   >
-                    <TeamBadge franchise={f.code} size="xs" />
+                    <TeamBadge franchise={f.code} size="sm" variant="crest" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1 text-xs font-bold text-white">
-                        <span>{f.code}</span>
+                        <span>{f.shortName}</span>
                         {isUser && (
                           <span className="rounded bg-sky-500/25 px-1 text-[9px] text-sky-300">
                             YOU
@@ -646,7 +645,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         {/* CENTER PANEL: Active Player Stage & Bid Controls */}
         <section
           aria-label="Active Auction Stage"
-          className="broadcast-card relative order-1 overflow-hidden rounded-2xl p-5 sm:p-6 lg:order-2"
+          className="arena-stage"
           style={
             highestTeamInfo
               ? {
@@ -716,151 +715,83 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
 
           {activePlayer ? (
             <>
-              {/* Countdown & Player Header */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/25 to-sky-500/20 font-display text-2xl font-extrabold text-amber-300 shadow-lg">
-                    {activePlayer.initials}
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-                        {activePlayer.name}
-                      </h1>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          activePlayer.isOverseas
-                            ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
-                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                        }`}
-                      >
-                        {activePlayer.isOverseas
-                          ? `Overseas • ${activePlayer.country}`
-                          : 'India • Domestic'}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
-                      {activePlayer.role} • {activePlayer.battingHand} •{' '}
-                      {activePlayer.bowlingStyle === 'None'
-                        ? 'Non-bowler'
-                        : activePlayer.bowlingStyle}
-                      {activePlayer.age ? ` • Age ${activePlayer.age}` : ''}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Animated Countdown Timer */}
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Timer
-                    </div>
-                    <div
-                      className={`font-mono-num text-3xl font-extrabold ${
-                        auctionState.countdownRemaining <= 4
-                          ? 'text-rose-400 animate-pulse'
-                          : 'text-sky-300'
-                      }`}
-                    >
-                      {auctionState.countdownRemaining}s
-                    </div>
-                  </div>
-                  <div className="h-12 w-2 overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className={`w-full transition-all duration-300 ${
-                        auctionState.countdownRemaining <= 4 ? 'bg-rose-500' : 'bg-sky-400'
-                      }`}
-                      style={{ height: `${timerPercent}%` }}
-                    />
-                  </div>
+              <div className="arena-player-header">
+                <div className="arena-portrait" aria-hidden="true">{activePlayer.initials}</div>
+                <div className="min-w-0">
+                  <h1 className="arena-player-name">{activePlayer.name}</h1>
+                  <p className="mt-2 text-lg text-slate-300">{activePlayer.role} · {activePlayer.country}</p>
+                  <p className="mt-3 text-sm text-slate-400">
+                    Base <strong className="text-orange-400">{formatCurrencyLakhs(activePlayer.basePriceLakhs)}</strong>
+                    <span className="ml-4">Set <strong className="text-white">{activePlayer.auctionSet}</strong></span>
+                  </p>
                 </div>
               </div>
-
-              {/* Ratings & Stats Strip */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
-                  <div className="text-[10px] uppercase text-slate-400">
-                    Batting {activePlayer.derivedRatings.isEstimated ? '(EST)' : ''}
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xl font-bold text-sky-300">
-                    {activePlayer.derivedRatings.batting}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
-                  <div className="text-[10px] uppercase text-slate-400">
-                    Bowling {activePlayer.derivedRatings.isEstimated ? '(EST)' : ''}
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xl font-bold text-emerald-300">
-                    {activePlayer.derivedRatings.bowling}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
-                  <div className="text-[10px] uppercase text-slate-400">Recent Form</div>
-                  <div className="mt-0.5 flex items-center gap-1 text-base font-bold text-amber-300">
-                    <Zap className="h-4 w-4" aria-hidden="true" />
-                    {activePlayer.derivedRatings.recentForm}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
-                  <div className="text-[10px] uppercase text-slate-400">IPL Stats</div>
-                  <div className="mt-0.5 text-xs font-semibold text-slate-200">
-                    {activePlayer.historicalStats.runs !== null
-                      ? `${activePlayer.historicalStats.runs}R • ${
-                          activePlayer.historicalStats.wickets ?? 0
-                        }W`
-                      : 'Starter Profile (Import Cricsheet)'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Current Bid & Highest Bidder Box */}
-              <div className="mt-5 grid gap-4 rounded-2xl border border-slate-700/80 bg-slate-950/75 p-4 sm:grid-cols-3 sm:items-center">
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400">
-                    Base Price
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xl font-bold text-slate-200">
-                    {formatCurrencyLakhs(activePlayer.basePriceLakhs)}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-amber-300">
-                    Current Bid
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-3xl font-extrabold text-amber-400">
-                    {auctionState.currentBidLakhs > 0
-                      ? formatCurrencyLakhs(auctionState.currentBidLakhs)
-                      : 'No Bids Yet'}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  {auctionState.highestBidder ? (
-                    <>
-                      <TeamBadge franchise={auctionState.highestBidder} size="md" />
-                      <div>
-                        <div className="text-[10px] uppercase text-slate-400">Highest Bidder</div>
-                        <div className="font-display text-lg font-bold text-white">
-                          {FRANCHISE_MAP[auctionState.highestBidder].shortName}
+              {(() => {
+                const stats = activePlayer.historicalStats;
+                const bowling = activePlayer.bowlingCategory !== 'none';
+                const tiles = bowling
+                  ? [['Wickets', stats.wickets], ['Economy', stats.economy], ['Bowling avg', stats.bowlingAvg], ['Best bowling', stats.bestBowling]]
+                  : [['Runs', stats.runs], ['Average', stats.battingAvg], ['Strike rate', stats.strikeRate], ['Highest score', stats.highestScore]];
+                return (
+                  <div className="arena-section">
+                    <div className="arena-section-title">{bowling ? 'Bowling' : 'Batting'} <span>IPL career</span></div>
+                    <div className="arena-stat-grid">
+                      {tiles.map(([label, value]) => (
+                        <div className="arena-stat" key={String(label)}>
+                          <strong>{value ?? '—'}</strong><small>{label}</small>
                         </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-xs text-slate-500">
-                      Opening bid starts at {formatCurrencyLakhs(activePlayer.basePriceLakhs)}
+                      ))}
                     </div>
+                  </div>
+                );
+              })()}
+              <div className="arena-section">
+                <div className="arena-section-title">In the IPL since 2023</div>
+                {activePlayer.historicalStats.recentWindow2023Plus ? (
+                  <p className="text-sm text-slate-300">
+                    {activePlayer.historicalStats.recentWindow2023Plus.runs} runs · {activePlayer.historicalStats.recentWindow2023Plus.wickets} wickets
+                    {' · '}SR {activePlayer.historicalStats.recentWindow2023Plus.strikeRate?.toFixed(1) ?? '—'}
+                    {' · '}Economy {activePlayer.historicalStats.recentWindow2023Plus.economy?.toFixed(2) ?? '—'}
+                  </p>
+                ) : <p className="text-sm text-slate-400">Verified recent statistics unavailable.</p>}
+              </div>
+              <div className="arena-section">
+                <div className="arena-section-title">Specialities</div>
+                <div className="flex flex-wrap gap-2">
+                  {(activePlayer.derivedRatings.specialties?.length ? activePlayer.derivedRatings.specialties : [activePlayer.role]).map(tag =>
+                    <span className="arena-tag" key={tag}>{tag}</span>
                   )}
+                </div>
+              </div>
+              <div className="arena-bid-deck">
+                <div>
+                  <div className="arena-label">Current bid</div>
+                  <strong className="arena-bid-price">{auctionState.currentBidLakhs > 0 ? formatCurrencyLakhs(auctionState.currentBidLakhs) : '—'}</strong>
+                </div>
+                <div className="flex items-center gap-3">
+                  {auctionState.highestBidder ? <>
+                    <TeamBadge franchise={auctionState.highestBidder} size="md" />
+                    <div><strong className="text-white">Leads</strong><p className="text-sm text-slate-400">{FRANCHISE_MAP[auctionState.highestBidder].shortName}</p></div>
+                  </> : <span className="text-sm text-slate-400">Awaiting opening bid</span>}
+                </div>
+                <div className="arena-clock" style={{background: `conic-gradient(#ff6b1a ${timerPercent}%, #30363e 0)`}}>
+                  <span>{auctionState.countdownRemaining}s</span>
+                </div>
+              </div>
+              <div className="arena-next">
+                <div><div className="arena-label">Next bid</div><strong>{formatCurrencyLakhs(nextBidLakhs)}</strong></div>
+                <div><div className="arena-label">Your franchise · {activeUserFranchise}</div>
+                  <p className="text-sm text-slate-300">Purse {formatCurrencyLakhs(myTeam.purseLakhs)} · Squad {myTeam.roster.length}/{rules.maxSquad} · Overseas {getOverseasCount(myTeam, playerMap)}/{rules.maxOverseasSquad}</p>
                 </div>
               </div>
 
               {/* Action Controls */}
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="arena-actions">
                 <button
                   type="button"
                   disabled={!bidCheck.allowed}
                   onClick={onPlaceBid}
-                  className="flex-1 min-w-[200px] rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 font-display text-xl font-extrabold text-slate-950 shadow-xl shadow-amber-500/20 transition hover:brightness-105 disabled:cursor-not-allowed disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
+                  className="arena-bid-button"
                 >
                   {auctionState.highestBidder === activeUserFranchise
                     ? `LEADING (${formatCurrencyLakhs(auctionState.currentBidLakhs)})`
@@ -917,11 +848,16 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         {/* RIGHT PANEL: Live Bid History */}
         <aside
           aria-label="Live Bid History"
-          className="broadcast-card order-3 rounded-2xl p-3.5"
+          className="arena-activity"
         >
+          <div className="arena-feed-tabs">
+            <button type="button" aria-pressed={feedTab === 'activity'} onClick={() => setFeedTab('activity')}>Activity</button>
+            {isMultiplayer && <button type="button" aria-pressed={feedTab === 'chat'} onClick={() => setFeedTab('chat')}>Chat</button>}
+          </div>
+          {feedTab === 'activity' ? <>
           <div className="mb-2.5 flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Live Bid Feed
+              Activity
             </h2>
             <span className="text-[11px] text-slate-400">
               {auctionState.bidHistory.length} bids
@@ -939,7 +875,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                   className="flex items-center justify-between rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2 text-xs"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <TeamBadge franchise={entry.franchise} size="xs" />
+                    <TeamBadge franchise={entry.franchise} size="sm" variant="crest" />
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-white">
                         {entry.playerName}
@@ -956,6 +892,24 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               ))
             )}
           </div>
+          </> : <div className="arena-chat">
+            <div className="arena-chat-messages">
+              {(multiplayerRoom?.chatMessages ?? []).map(message => (
+                <p key={message.id}><strong>{message.managerName}</strong> {message.text}</p>
+              ))}
+            </div>
+            <form onSubmit={async event => {
+              event.preventDefault();
+              if (!chatDraft.trim() || !onSendChat) return;
+              const result = await onSendChat(chatDraft.trim());
+              if (result?.ok) { setChatDraft(''); setChatError(''); }
+              else setChatError(result?.error ?? 'Message could not be sent.');
+            }}>
+              <input aria-label="Chat message" placeholder="Type a message..." maxLength={300} value={chatDraft} onChange={event => setChatDraft(event.target.value)} />
+              <button type="submit" disabled={!chatDraft.trim()}>Send</button>
+            </form>
+            {chatError && <p role="alert">{chatError}</p>}
+          </div>}
         </aside>
       </div>
     </div>

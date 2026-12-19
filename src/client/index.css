@@ -2,38 +2,42 @@
 
 @layer base {
   :root {
-    --bg-navy: #080d1a;
-    --bg-panel: #0f172a;
-    --bg-elevated: #162036;
-    --accent-gold: #f59e0b;
-    --accent-blue: #38bdf8;
-    --text-primary: #f1f5f9;
-    --text-muted: #94a3b8;
+    --bg-canvas: #0b0e13;
+    --bg-sidebar: #0e1218;
+    --bg-card: #141921;
+    --bg-tile: #1b212c;
+    --border-subtle: #232a36;
+    --border-strong: #2f3848;
+    --accent-orange: #ff6b1a;
+    --accent-orange-hover: #ff7f38;
+    --text-primary: #f8fafc;
+    --text-secondary: #8c96a6;
   }
 
   html,
   body {
-    background-color: var(--bg-navy);
+    background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-block-size: 100dvh;
+    overflow-x: clip;
   }
 
   h1,
   h2,
   h3,
   .font-display {
-    font-family: 'Rajdhani', 'Inter', system-ui, sans-serif;
-    letter-spacing: 0.02em;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .font-mono-num {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'Inter', ui-monospace, system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 
   :where(a:any-link, button, input, select, textarea):focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 2px solid var(--accent-orange);
     outline-offset: 2px;
   }
 }
@@ -44,22 +48,21 @@ dialog:modal {
   margin: auto;
   max-inline-size: min(94dvw, 56rem);
   max-block-size: 90dvh;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 1rem;
-  background: #0f172a;
-  color: #f1f5f9;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.875rem;
+  background: #121720;
+  color: #f8fafc;
   padding: 0;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.9);
 }
 
 dialog::backdrop {
-  background: rgba(3, 7, 18, 0.78);
-  backdrop-filter: blur(5px);
+  background: rgba(5, 7, 11, 0.8);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Responsive semantic table container */
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
@@ -67,14 +70,38 @@ dialog::backdrop {
   scrollbar-gutter: stable;
 }
 
+/* Broadcast Arena Console surface tokens matching reference screenshot */
 .broadcast-card {
-  background: linear-gradient(155deg, rgba(22, 32, 54, 0.92), rgba(11, 17, 32, 0.96));
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  background: #141921;
+  border: 1px solid #232a36;
+  box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.85);
 }
 
-.broadcast-gold-border {
-  border: 1px solid rgba(245, 158, 11, 0.35);
+.arena-tile {
+  background: #1a202a;
+  border: 1px solid #272f3d;
+}
+
+.arena-subpanel {
+  background: #11151d;
+  border: 1px solid #232a36;
+}
+
+.btn-orange {
+  background-color: #ff6b1a;
+  color: #0b0e13;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.btn-orange:hover:not(:disabled) {
+  background-color: #ff7f38;
+}
+.btn-orange:active:not(:disabled) {
+  transform: scale(0.992);
+}
+.btn-orange:disabled {
+  background-color: #262d38;
+  color: #6b7280;
+  cursor: not-allowed;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -92,20 +119,20 @@ dialog::backdrop {
 @keyframes gavelPop {
   0% {
     opacity: 0;
-    transform: scale(0.75) rotate(-4deg);
+    transform: scale(0.84);
   }
-  65% {
+  70% {
     opacity: 1;
-    transform: scale(1.06) rotate(1deg);
+    transform: scale(1.03);
   }
   100% {
     opacity: 1;
-    transform: scale(1) rotate(0deg);
+    transform: scale(1);
   }
 }
 
 .animate-gavel {
-  animation: gavelPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: gavelPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,4 +144,47 @@ dialog::backdrop {
   * {
     transition-duration: 0.01ms !important;
   }
+}
+/* Auction console */
+.arena-shell { width: 100%; color: #eef1f5; }
+.arena-layout { display: grid; grid-template-columns: minmax(220px, 23%) minmax(0, 1fr) minmax(210px, 23%); align-items: start; }
+.arena-clubs, .arena-activity { background: #171c20; padding: 18px 12px; min-height: 78vh; }
+.arena-clubs { border-right: 1px solid #333b44; }
+.arena-clubs > div:nth-child(2) { display: flex; flex-direction: column; gap: 0; }
+.arena-clubs > div:nth-child(2) > div { border: 0 !important; border-bottom: 1px solid #333b44 !important; border-radius: 0; padding: 12px 6px; background: transparent !important; box-shadow: none; }
+.arena-stage { min-width: 0; padding: clamp(14px, 2vw, 32px); background: #11161e !important; }
+.arena-activity { border-left: 1px solid #333b44; }
+.arena-player-header { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); padding: 12px 0 22px; }
+.arena-portrait { display: grid; place-items: center; flex-shrink: 0; width: clamp(64px, 9vw, 140px); aspect-ratio: 0.88; border: 2px solid #424b56; border-radius: 16px; background: linear-gradient(160deg,#29313b,#12171d); font-size: clamp(24px, 3vw, 48px); font-weight: 800; color: #ff8b45; }
+.arena-player-name { font-size: clamp(26px, 3.5vw, 64px); font-weight: 850; line-height: 1.05; letter-spacing: -.04em; color: #f3f4f6; overflow-wrap: anywhere; }
+.arena-section { border: 1px solid #303841; background: #171c20; border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+.arena-section-title, .arena-label { font-size: 12px; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; color: #aeb8c5; }
+.arena-section-title { color: #ff8841; margin-bottom: 10px; }
+.arena-section-title span { float: right; color: #ffad41; font-size: 10px; }
+.arena-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.arena-stat { background: #20262c; border-radius: 9px; text-align: center; padding: 10px 3px; }
+.arena-stat strong { display: block; font-size: clamp(16px, 2vw, 36px); font-weight: 850; }
+.arena-stat small { color: #aeb8c5; font-size: 11px; }
+.arena-tag { border: 1px solid #333b44; border-radius: 99px; background: #20262c; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+.arena-bid-deck { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #333b44; padding: 18px 0; }
+.arena-bid-price { color: #ff792c; font-size: clamp(26px, 3vw, 54px); line-height: 1.2; font-weight: 850; }
+.arena-clock { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; padding: 5px; }
+.arena-clock span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #14191e; font-weight: 800; }
+.arena-next { display: flex; flex-wrap: wrap; gap: 18px; border-top: 1px solid #333b44; padding-top: 12px; }
+.arena-next strong { font-size: 22px; }
+.arena-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.arena-bid-button { width: 100%; border-radius: 12px; padding: 16px; background: #ff6b00; color: #101317; font-weight: 850; font-size: clamp(18px, 2vw, 30px); }
+.arena-bid-button:disabled { opacity: .5; cursor: not-allowed; }
+.arena-feed-tabs { display: flex; gap: 20px; border-bottom: 1px solid #333b44; margin-bottom: 14px; }
+.arena-feed-tabs button { padding: 8px 3px; font-weight: 750; color: #aeb8c5; }
+.arena-feed-tabs button[aria-pressed=true] { color: #ff8841; border-bottom: 2px solid #ff6b00; }
+.arena-chat form { display: flex; gap: 6px; margin-top: 16px; }
+.arena-chat input { min-width: 0; width: 100%; background: #101419; border: 1px solid #333b44; border-radius: 8px; padding: 8px; }
+.arena-chat button { background: #ff6b00; color: #111; border-radius: 8px; padding: 8px; }
+.arena-chat-messages p { padding: 8px 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .arena-layout { grid-template-columns: minmax(0,1fr); }
+  .arena-stage { grid-row: 1; }
+  .arena-clubs, .arena-activity { min-height: auto; border: 0; border-top: 1px solid #333b44; }
+  .arena-clubs > div:nth-child(2) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

@@ -542,7 +542,7 @@ export const App: React.FC = () => {
     : venues[0];
 
   return (
-    <div className="min-h-dvh bg-[#080d1a] text-slate-100">
+    <div className="min-h-dvh bg-[#0b0e13] text-slate-100">
       <Navbar
         currentView={view}
         onNavigate={(nextView) => {
@@ -554,6 +554,7 @@ export const App: React.FC = () => {
         }}
         managerName={managerName}
         userFranchise={userFranchise}
+        auctionMode={activeAuction?.config.mode ?? 'mega'}
         hasAuction={Boolean(soloAuction)}
         hasTournament={Boolean(tournament)}
         isMultiplayer={Boolean(mp.room)}
@@ -603,6 +604,7 @@ export const App: React.FC = () => {
             playerMap={playerMap}
             isMultiplayer={isMultiplayerView}
             multiplayerRoom={mp.room}
+            onSendChat={mp.sendChatMessage}
             clientId={mp.clientId}
             mpError={mp.error}
             onPlaceBid={() => {
