@@ -798,7 +798,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                     <div><strong className="text-white">Leads</strong><p className="text-sm text-slate-400">{FRANCHISE_MAP[auctionState.highestBidder].shortName}</p></div>
                   </> : <span className="text-sm text-slate-400">Awaiting opening bid</span>}
                 </div>
-                <div className="arena-clock" style={{background: `conic-gradient(#ff6b1a ${timerPercent}%, #30363e 0)`}}>
+                <div className="arena-clock" style={{background: `conic-gradient(#55e0c0 ${timerPercent}%, #29414a 0)`}}>
                   <span>{auctionState.countdownRemaining}s</span>
                 </div>
               </div>

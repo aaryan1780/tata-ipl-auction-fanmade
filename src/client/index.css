@@ -993,3 +993,177 @@ dialog::backdrop {
   .manager-emblem { width:38px; height:43px; font-size:19px; }
   .manager-emblem span { width:31px; height:35px; }
 }
+
+/* VITBPL's own visual identity: midnight teal, lagoon blue, and citron.
+   This is a surface-only reskin; component structure and interaction layout stay intact. */
+:root {
+  --bg-canvas: #07131b;
+  --bg-sidebar: #0b1b25;
+  --bg-card: #10232d;
+  --bg-tile: #18313d;
+  --border-subtle: #203c49;
+  --border-strong: #315564;
+  --accent-orange: #55e0c0;
+  --accent-orange-hover: #8cf0d7;
+  --text-primary: #effaf7;
+  --text-secondary: #9cb9bd;
+}
+
+html, body { background-color: #07131b; color: #effaf7; }
+body { font-family: 'Segoe UI', 'Trebuchet MS', system-ui, sans-serif; }
+h1, h2, h3, .font-display { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
+:where(a:any-link, button, input, select, textarea):focus-visible { outline-color: #55e0c0; }
+
+.site-header {
+  background: linear-gradient(100deg, #0a1b25 0%, #102a35 48%, #0a1c27 100%);
+  border-color: #244550;
+  box-shadow: 0 5px 22px #02080b75;
+}
+.site-header .nav-link { color: #b6cccf; }
+.site-header .nav-link:hover { background: #193744; color: #f2fffc; }
+.site-header button:hover { color: #79ead0; }
+.site-header [class*="text-[#ff6b1a]"] { color: #55e0c0 !important; }
+.nav-auction-menu { background: #10232d; border-color: #315564; box-shadow: 0 16px 40px #02090c; }
+.nav-auction-menu button:hover { background: #1a3a45; color: #8cf0d7; }
+
+.home-console {
+  color: #effaf7;
+  background: radial-gradient(ellipse at 8% 14%, #0b465044, transparent 38%),
+    radial-gradient(ellipse at 92% 70%, #344b2550, transparent 36%), #07131b;
+}
+.home-landing {
+  background: radial-gradient(ellipse at 16% 12%, #1a8b8b32, transparent 42%),
+    radial-gradient(ellipse at 86% 16%, #73852a2d, transparent 35%),
+    linear-gradient(125deg, #0d2834, #0a1c27 56%, #172c2a);
+  border-color: #37626a;
+}
+.home-landing::before {
+  background: repeating-linear-gradient(90deg, transparent 0 39px, #7eead006 40px 41px, transparent 42px 80px);
+  mask-image: linear-gradient(90deg, #000, transparent 48%, transparent 52%, #000);
+}
+.home-landing::after {
+  background: linear-gradient(110deg, transparent 25%, #61ecd20c 45%, #c9ed700d 55%, transparent 75%);
+  background-size: 240% 100%;
+}
+.landing-cricket-left { color: #66e2ce; }
+.landing-cricket-right { color: #d3ec72; }
+.home-landing h1 em { color: #84ead3; text-shadow: 0 0 26px #35d9c12c; }
+.home-landing .home-eyebrow, .home-eyebrow { color: #73e5d0; }
+.home-console .home-panel,
+.home-console .home-manager-identity {
+  background: linear-gradient(145deg, #142b36, #0d202a 72%);
+  border-color: #31515c;
+  box-shadow: 0 10px 30px #02090c66, inset 0 1px #b1fff20a;
+}
+.home-panel-part + .home-panel-part, .home-tabs { border-color: #2a4954; }
+.home-section-heading span, .home-avatar { background: #153c43; color: #74ead1; }
+.home-section-heading small { color: #d5ed7b; background: #283a2d; }
+.home-teams button, .home-team-display {
+  background: linear-gradient(145deg, #1a3440, #122832);
+  border-color: #355460;
+  color: #eaf9f6;
+}
+.home-teams button[aria-pressed=true], .home-modes button[aria-pressed=true] {
+  border-color: #64e4ca;
+  background: linear-gradient(135deg, #174941, #183743);
+  box-shadow: inset 0 0 0 1px #64e4ca, 0 0 20px #55e0c01c;
+}
+.home-manager { background: linear-gradient(120deg, #1a3540, #122732); border-color: #355460; }
+.home-manager input, .home-team-trigger { background: #0b1d27; border-color: #3a5a64; color: #effaf7; }
+.home-team-trigger:hover, .home-team-trigger[aria-expanded=true] { border-color: #55e0c0; background: #17413f; }
+.home-team-trigger svg, .home-team-options-heading, .home-manager button, .home-rules button,
+.manager-name-toggle { color: #72e8cf; }
+.home-team-options { background: #10232d; border-color: #3a5a64; box-shadow: 0 18px 40px #02090c; }
+.home-team-options button:hover, .home-team-options button:focus-visible { background: #1a3c45; outline-color: #65e3ca; }
+.home-team-options button[aria-pressed=true] { background: #174941; border-color: #55e0c0; }
+.home-team-options button[aria-pressed=true] > svg { color: #9bed79; }
+.home-tabs button[aria-current] { color: #71e6ce; border-color: #55e0c0; }
+.home-console .home-format { border-top-color: #55e0c0; }
+.home-console .home-format:nth-child(2) { border-top-color: #6fb8e5; }
+.home-console .home-format:nth-child(3) { border-top-color: #d2ec76; }
+.home-console .home-primary, .nav-play {
+  background: linear-gradient(110deg, #9de66d, #56e0c0 78%);
+  color: #09202a;
+  box-shadow: 0 5px 18px #55e0c02b;
+}
+.home-console .home-primary:hover, .nav-play:hover { box-shadow: 0 0 24px #55e0c055; }
+.home-console .home-secondary, .home-console .landing-join {
+  background: #17313c; border-color: #3a5b66; color: #e8f6f3;
+}
+.home-console .home-links button:hover, .home-console .home-secondary:hover { border-color: #69e7cf; }
+.home-console button:focus-visible, .home-console input:focus-visible { outline-color: #82ead4; }
+.home-console .home-cta { background: linear-gradient(110deg, #123b3c, #102631 55%, #243b2b); }
+.home-console .home-modes button[aria-pressed=true] { animation-name: vitbpl-selected-glow; }
+@keyframes vitbpl-selected-glow { from { box-shadow: 0 0 8px #55e0c018; } to { box-shadow: 0 0 20px #55e0c048; } }
+
+.app-shell {
+  background-image: radial-gradient(ellipse at 8% 5%, #11615a35, transparent 42%),
+    radial-gradient(ellipse at 95% 15%, #526a2930, transparent 38%);
+}
+.app-shell .site-header::after {
+  background: linear-gradient(90deg, transparent 5%, #55e0c090 35%, #d3ec7277 60%, transparent 90%);
+}
+.app-shell .broadcast-card, .app-shell .settings-tile, .app-shell .trading-hero,
+.app-shell .trade-team, .app-shell .trade-continue, .app-shell .trade-empty,
+.app-shell .operations-tabs, .app-shell .squad-balance, .app-shell .post-room-controls,
+.app-shell .list-pool-card, .app-shell .room-settings-dialog, .app-shell .trade-dialog,
+.app-shell .slot-picker {
+  background-image: radial-gradient(ellipse at 0% 0%, #28605b2c, transparent 55%),
+    linear-gradient(145deg, #142d38, #0e202b 76%);
+  border-color: #31515d;
+}
+.app-shell .arena-clubs, .app-shell .arena-activity { background-image: linear-gradient(165deg, #16313b, #0d2028 60%); }
+.app-shell .arena-player-card {
+  background-image: radial-gradient(ellipse at 90% 0%, #5de3ca18, transparent 50%),
+    linear-gradient(145deg, #17333d, #0b1b25 78%);
+}
+.app-shell .arena-section { background: #102630; border-color: #2b4d58; }
+.app-shell .arena-stat { background: linear-gradient(145deg, #1b3942, #132b35); }
+.app-shell .arena-tag { background: #1a3740; border-color: #355661; }
+.app-shell .arena-section-title, .app-shell .arena-bid-price,
+.app-shell .arena-feed-tabs button[aria-pressed=true], .app-shell .arena-next strong { color: #6de5cc; }
+.app-shell .arena-ovr { background: #263c2c; border-color: #799b46; color: #d7ed82; }
+.app-shell .arena-clock { filter: drop-shadow(0 0 8px #55e0c037); }
+.app-shell .arena-clock span { background: #10252f; }
+.app-shell .arena-bid-button, .app-shell .trade-primary, .app-shell .bracket-card button,
+.app-shell .btn-orange {
+  background: linear-gradient(110deg, #9de66d, #55e0c0) !important;
+  color: #09202a !important;
+  border-color: #65e6c8 !important;
+  box-shadow: 0 5px 18px #55e0c022;
+}
+.app-shell .inventory-card:hover, .app-shell .lineup-slot:hover,
+.app-shell .lineup-roster-row:hover { border-color: #6be7cd; box-shadow: 0 0 14px #55e0c01c; }
+.app-shell button:focus-visible, .app-shell select:focus-visible,
+.app-shell input:focus-visible { outline-color: #83ebd4; }
+.app-shell .operations-tabs button[aria-pressed=true] { color: #8de8d3; box-shadow: inset 0 -2px #55e0c0; }
+.app-shell .lineup-slot, .app-shell .lineup-roster-row, .app-shell .slot-picker-list > div { background: #142e38; border-color: #31515c; }
+.app-shell .lineup-slot button, .app-shell .lineup-roster-header button,
+.app-shell .slot-picker button { color: #78e5ce; background: #183a42; border-color: #3b6567; }
+.app-shell .playoff-bracket { background: #102630; border-color: #31515d; }
+.app-shell .bracket-card { background: #17313b; border-color: #365866; }
+.app-shell .bracket-final { border-color: #87b96a; }
+.app-shell .sold-celebration { background: radial-gradient(ellipse at center, #55e0c022, #07131b70 65%, transparent); }
+.sold-celebration-card { border-color: #69e7cd; background: linear-gradient(145deg, #16433d, #102630 60%, #202f28); box-shadow: 0 0 55px #55e0c033, 0 12px 40px #0008; }
+.sold-kicker, .sold-price { color: #8fe780; }
+.sold-confetti i:nth-child(4n + 1) { background: #55e0c0; }
+.sold-confetti i:nth-child(4n + 2) { background: #d6ed75; }
+.sold-confetti i:nth-child(4n + 3) { background: #73bce6; }
+.sold-confetti i:nth-child(4n) { background: #f4f7ed; }
+.trade-continue { background: linear-gradient(110deg, #153a3c, #132a35); }
+.trade-empty button { color: #77e5ce; }
+.home-manager-identity:focus-within, .home-manager-identity input:focus { border-color: #55e0c0; }
+.manager-emblem { background: linear-gradient(145deg, #c9ee79, #55e0c0 52%, #167a79); color: #09202a; filter: drop-shadow(0 0 8px #55e0c045); }
+.manager-emblem span { background: linear-gradient(145deg, #f1ffbf66, #55e0c033); }
+.manager-status { color: #a5ed7d; background: #263d2b; border-color: #62884a; }
+.home-manager-identity input { border-color: #3d5c66; }
+.home-team-select:hover, .home-team-options-heading { color: #73e6cf; }
+.home-team-select:focus-within { outline-color: #55e0c0; }
+.home-team-trigger svg { color: #72e6d0; }
+.home-manager .manager-name-toggle input { accent-color: #55e0c0; }
+.arena-shell .arena-brand { color: #55e0c0; }
+.arena-shell .arena-brand span { color: #d7ed82; }
+.arena-clock { background: conic-gradient(#55e0c0 var(--timer-progress, 0%), #29414a 0); }
+.app-shell :is(.text-orange-300, .text-orange-400, .text-orange-500) { color: #72e5ce !important; }
+.app-shell :is(.bg-orange-500, .bg-orange-600) { background-color: #55e0c0 !important; color: #09202a !important; }
+.app-shell :is(.border-orange-400, .border-orange-500) { border-color: #55e0c0 !important; }
