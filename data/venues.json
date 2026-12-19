@@ -1,0 +1,122 @@
+[
+  {
+    "id": "wankhede",
+    "name": "Wankhede Stadium",
+    "city": "Mumbai",
+    "homeFranchises": ["MI"],
+    "paceAssistance": 1.06,
+    "spinAssistance": 0.88,
+    "battingFriendly": 1.15,
+    "boundarySizeFactor": 0.90,
+    "dewProbability": 0.72,
+    "averageFirstInningsScore": 188
+  },
+  {
+    "id": "chepauk",
+    "name": "MA Chidambaram Stadium (Chepauk)",
+    "city": "Chennai",
+    "homeFranchises": ["CSK"],
+    "paceAssistance": 0.92,
+    "spinAssistance": 1.24,
+    "battingFriendly": 0.94,
+    "boundarySizeFactor": 1.04,
+    "dewProbability": 0.45,
+    "averageFirstInningsScore": 168
+  },
+  {
+    "id": "chinnaswamy",
+    "name": "M. Chinnaswamy Stadium",
+    "city": "Bengaluru",
+    "homeFranchises": ["RCB"],
+    "paceAssistance": 0.95,
+    "spinAssistance": 0.84,
+    "battingFriendly": 1.24,
+    "boundarySizeFactor": 0.84,
+    "dewProbability": 0.65,
+    "averageFirstInningsScore": 198
+  },
+  {
+    "id": "eden_gardens",
+    "name": "Eden Gardens",
+    "city": "Kolkata",
+    "homeFranchises": ["KKR"],
+    "paceAssistance": 1.04,
+    "spinAssistance": 1.05,
+    "battingFriendly": 1.14,
+    "boundarySizeFactor": 0.93,
+    "dewProbability": 0.62,
+    "averageFirstInningsScore": 186
+  },
+  {
+    "id": "arun_jaitley",
+    "name": "Arun Jaitley Stadium",
+    "city": "Delhi",
+    "homeFranchises": ["DC"],
+    "paceAssistance": 0.94,
+    "spinAssistance": 1.06,
+    "battingFriendly": 1.16,
+    "boundarySizeFactor": 0.87,
+    "dewProbability": 0.58,
+    "averageFirstInningsScore": 189
+  },
+  {
+    "id": "mullanpur",
+    "name": "Maharaja Yadavindra Singh Stadium (Mullanpur)",
+    "city": "Mullanpur",
+    "homeFranchises": ["PBKS"],
+    "paceAssistance": 1.10,
+    "spinAssistance": 0.94,
+    "battingFriendly": 1.04,
+    "boundarySizeFactor": 1.05,
+    "dewProbability": 0.55,
+    "averageFirstInningsScore": 176
+  },
+  {
+    "id": "sawai_mansingh",
+    "name": "Sawai Mansingh Stadium",
+    "city": "Jaipur",
+    "homeFranchises": ["RR"],
+    "paceAssistance": 0.98,
+    "spinAssistance": 1.08,
+    "battingFriendly": 1.03,
+    "boundarySizeFactor": 1.08,
+    "dewProbability": 0.50,
+    "averageFirstInningsScore": 174
+  },
+  {
+    "id": "uppal",
+    "name": "Rajiv Gandhi International Stadium (Uppal)",
+    "city": "Hyderabad",
+    "homeFranchises": ["SRH"],
+    "paceAssistance": 1.02,
+    "spinAssistance": 0.95,
+    "battingFriendly": 1.18,
+    "boundarySizeFactor": 0.92,
+    "dewProbability": 0.55,
+    "averageFirstInningsScore": 191
+  },
+  {
+    "id": "narendra_modi",
+    "name": "Narendra Modi Stadium",
+    "city": "Ahmedabad",
+    "homeFranchises": ["GT"],
+    "paceAssistance": 1.08,
+    "spinAssistance": 0.98,
+    "battingFriendly": 1.08,
+    "boundarySizeFactor": 1.10,
+    "dewProbability": 0.60,
+    "averageFirstInningsScore": 181
+  },
+  {
+    "id": "ekana",
+    "name": "BRSABV Ekana Cricket Stadium",
+    "city": "Lucknow",
+    "homeFranchises": ["LSG"],
+    "paceAssistance": 1.05,
+    "spinAssistance": 1.16,
+    "battingFriendly": 0.92,
+    "boundarySizeFactor": 1.12,
+    "dewProbability": 0.48,
+    "averageFirstInningsScore": 165
+  }
+]

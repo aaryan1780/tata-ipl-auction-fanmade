@@ -1,0 +1,54 @@
+{
+  "info": {
+    "season": "2024",
+    "dates": ["2024-05-18"],
+    "teams": ["Royal Challengers Bengaluru", "Chennai Super Kings"],
+    "players": {
+      "Royal Challengers Bengaluru": ["Virat Kohli", "Faf du Plessis", "Rajat Patidar", "Mohammed Siraj"],
+      "Chennai Super Kings": ["Ruturaj Gaikwad", "MS Dhoni", "Ravindra Jadeja", "Shardul Thakur"]
+    }
+  },
+  "innings": [
+    {
+      "team": "Royal Challengers Bengaluru",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            { "batter": "Virat Kohli", "bowler": "Shardul Thakur", "non_striker": "Faf du Plessis", "runs": { "batter": 4, "extras": 0, "total": 4 } },
+            { "batter": "Virat Kohli", "bowler": "Shardul Thakur", "non_striker": "Faf du Plessis", "runs": { "batter": 1, "extras": 0, "total": 1 } },
+            { "batter": "Faf du Plessis", "bowler": "Shardul Thakur", "non_striker": "Virat Kohli", "runs": { "batter": 6, "extras": 0, "total": 6 } },
+            { "batter": "Faf du Plessis", "bowler": "Shardul Thakur", "non_striker": "Virat Kohli", "runs": { "batter": 0, "extras": 0, "total": 0 } },
+            { "batter": "Faf du Plessis", "bowler": "Shardul Thakur", "non_striker": "Virat Kohli", "runs": { "batter": 2, "extras": 0, "total": 2 } },
+            { "batter": "Faf du Plessis", "bowler": "Shardul Thakur", "non_striker": "Virat Kohli", "runs": { "batter": 1, "extras": 0, "total": 1 } }
+          ]
+        },
+        {
+          "over": 10,
+          "deliveries": [
+            { "batter": "Rajat Patidar", "bowler": "Ravindra Jadeja", "non_striker": "Virat Kohli", "runs": { "batter": 6, "extras": 0, "total": 6 } },
+            { "batter": "Rajat Patidar", "bowler": "Ravindra Jadeja", "non_striker": "Virat Kohli", "runs": { "batter": 0, "extras": 0, "total": 0 }, "wickets": [{ "kind": "caught", "player_out": "Rajat Patidar" }] }
+          ]
+        },
+        {
+          "over": 19,
+          "deliveries": [
+            { "batter": "Virat Kohli", "bowler": "Shardul Thakur", "non_striker": "Faf du Plessis", "runs": { "batter": 4, "extras": 0, "total": 4 } }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Chennai Super Kings",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            { "batter": "Ruturaj Gaikwad", "bowler": "Mohammed Siraj", "non_striker": "MS Dhoni", "runs": { "batter": 0, "extras": 0, "total": 0 }, "wickets": [{ "kind": "caught", "player_out": "Ruturaj Gaikwad" }] },
+            { "batter": "MS Dhoni", "bowler": "Mohammed Siraj", "non_striker": "Ravindra Jadeja", "runs": { "batter": 6, "extras": 0, "total": 6 } }
+          ]
+        }
+      ]
+    }
+  ]
+}
