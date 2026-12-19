@@ -1,14 +1,17 @@
+import { BOT_DIFFICULTIES, BOT_DIFFICULTY_DESCRIPTIONS } from '@shared/botDifficulty';
+import { getPrimaryStats } from '@shared/primaryStats';
+import { BidTimerSelect } from './BidTimerSelect';
 import React, { useState } from 'react';
 import {
   Check,
+  ChevronDown, ChevronLeft, ChevronRight,
   Copy,
   Eye,
-  FastForward,
+  List, Settings,
   Gavel,
   Pause,
   Play,
   RotateCcw,
-  SkipForward,
   Users,
   WifiOff,
 } from 'lucide-react';
@@ -26,12 +29,19 @@ import {
 } from '@shared/constants';
 import type {
   AuctionMode,
+  BotDifficulty,
   AuctionState,
   FranchiseCode,
   MultiplayerRoomState,
   Player,
 } from '@shared/types';
 import { TeamBadge } from './TeamBadge';
+import { PlayerPortrait } from './PlayerPortrait';
+import { SoldCelebration } from './SoldCelebration';
+import { AuctionInventory } from './AuctionInventory';
+import { RoomSettingsDialog } from './RoomSettingsDialog';
+import { RoomParticipants } from './RoomParticipants';
+import type { UserSettings } from '@shared/types';
 
 interface LiveAuctionProps {
   auctionState: AuctionState;
@@ -40,12 +50,19 @@ interface LiveAuctionProps {
   isMultiplayer: boolean;
   multiplayerRoom?: MultiplayerRoomState | null;
   clientId?: string;
-  mpError?: string | null;  onSendChat?: (text: string) => Promise<{ ok: boolean; error?: string } | undefined>;
+  mpError?: string | null;
+  announcerEnabled?: boolean;
+  settings: UserSettings;
+  onSettings: (settings: UserSettings) => void;
+  onTimer: (seconds: number) => void;
+  onEnd: () => void;
+  onToggleAnnouncer?: () => void;
+  onDeleteRoom?: () => void;
+  onSendChat?: (text: string) => Promise<{ ok: boolean; error?: string } | undefined>;
   onPlaceBid: () => void;
   onPass: () => void;
   onTogglePause: () => void;
   onFastForwardLot?: () => void;
-  onSkipToComplete?: () => void;
   onAdvanceLot: () => void;
   onRecallPlayer: (playerId: string) => void;
   onFinishRecalls: () => void;
@@ -53,12 +70,15 @@ interface LiveAuctionProps {
   onOpenTeamSquads: (franchise?: FranchiseCode) => void;
   onProceedToSquads: () => void;
   // Multiplayer lobby handlers
+  onSetMpFranchises?: (codes: FranchiseCode[]) => void;
   onSelectMpFranchise?: (franchise: FranchiseCode) => void;
   onToggleMpReady?: () => void;
-  onUpdateMpConfig?: (updates: { mode?: AuctionMode; timerSeconds?: number }) => void;
+  onUpdateMpConfig?: (updates: { mode?: AuctionMode; timerSeconds?: number; botDifficulty?: BotDifficulty }) => void;
   onFillMpAI?: () => void;
   onStartMpAuction?: () => void;
   onReplaceDisconnectedAI?: (franchise: FranchiseCode) => void;
+  onKickParticipant?: (id: string) => void;
+  onRemoveBot?: (code: FranchiseCode) => void;
 }
 
 export const LiveAuction: React.FC<LiveAuctionProps> = ({
@@ -68,26 +88,37 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   isMultiplayer,
   multiplayerRoom,
   clientId,
-  mpError,  onSendChat,
+  mpError, onSendChat, onDeleteRoom,
   onPlaceBid,
   onPass,
   onTogglePause,
-  onFastForwardLot,
-  onSkipToComplete,
+  settings, onSettings, onTimer, onEnd,
   onAdvanceLot,
   onRecallPlayer,
   onFinishRecalls,
   onInspectPlayer,
   onOpenTeamSquads,
   onProceedToSquads,
+  onSetMpFranchises,
   onSelectMpFranchise,
   onToggleMpReady,
   onUpdateMpConfig,
   onFillMpAI,
   onStartMpAuction,
   onReplaceDisconnectedAI,
+  onKickParticipant, onRemoveBot,
 }) => {
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [clubsCollapsed, setClubsCollapsed] = useState(false);
+  const [activityCollapsed, setActivityCollapsed] = useState(false);
+  const [expandedClubs, setExpandedClubs] = useState<Set<FranchiseCode>>(() => new Set());
+  const toggleClub = (code: FranchiseCode) => setExpandedClubs(previous => {
+    const next = new Set(previous);
+    if (next.has(code)) next.delete(code); else next.add(code);
+    return next;
+  });
   const [recallFilter, setRecallFilter] = useState('');  const [feedTab, setFeedTab] = useState<'activity' | 'chat'>('activity');  const [chatDraft, setChatDraft] = useState('');  const [chatError, setChatError] = useState('');
 
   const rules = AUCTION_MODE_RULES[auctionState.config.mode];
@@ -100,9 +131,23 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   const activeUserFranchise: FranchiseCode =
     isMultiplayer && myParticipant?.franchise ? myParticipant.franchise : userFranchise;
 
+  if (isMultiplayer && multiplayerRoom && !myParticipant?.franchise && auctionState.phase !== 'lobby') {
+    return <section className="seat-picker">
+      <p className="home-eyebrow">Auction in progress</p><h1>Choose an available franchise</h1>
+      <p>Take over a bot or vacant seat. The franchise keeps its purse, squad and existing bids.</p>
+      <div className="seat-grid">{FRANCHISES.map(f => {
+        const team = auctionState.teams[f.code];
+        return <button key={f.code} type="button" disabled={!team.isAI || Boolean(team.isExcluded)} onClick={() => onSelectMpFranchise?.(f.code)}>
+          <TeamBadge franchise={f.code} size="sm" /><strong>{f.name}</strong>
+          <small>{team.isAI ? (team.isVacant ? 'Available' : 'Replace bot') : 'Taken'}</small>
+        </button>;
+      })}</div>
+      {mpError && <p role="alert">{mpError}</p>}
+    </section>;
+  }
+
   // ================= MULTIPLAYER LOBBY =================
   if (auctionState.phase === 'lobby' && isMultiplayer && multiplayerRoom) {
-    const participants = Object.values(multiplayerRoom.participants);
     const inviteUrl =
       typeof window !== 'undefined'
         ? `${window.location.origin}/?room=${multiplayerRoom.roomCode}`
@@ -124,6 +169,8 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {isHost && onDeleteRoom && <button type="button" onClick={onDeleteRoom}
+                className="rounded-lg border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-300">Close room</button>}
               <button
                 type="button"
                 onClick={() => {
@@ -163,76 +210,26 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300">
-                Select Your Franchise Seat
+                Auction franchises
               </h2>
+              <p className="lineup-hint">{isHost ? 'Select the teams to include. Managers are assigned randomly when the auction starts.' : 'The host selects teams. Managers are assigned randomly at the start.'}</p>
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                {FRANCHISES.map((f) => {
-                  const holder = participants.find((p) => p.franchise === f.code);
-                  const isMine = holder?.clientId === clientId;
-                  const takenByOther = Boolean(holder && !isMine);
-                  return (
-                    <button
-                      key={f.code}
-                      type="button"
-                      disabled={takenByOther}
-                      onClick={() => onSelectMpFranchise?.(f.code)}
-                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition ${
-                        isMine
-                          ? 'border-amber-400 bg-amber-500/15'
-                          : takenByOther
-                          ? 'cursor-not-allowed border-slate-800 bg-slate-900/40 opacity-55'
-                          : 'border-slate-700/80 bg-slate-900/80 hover:border-sky-400'
-                      }`}
-                    >
-                      <TeamBadge franchise={f.code} size="sm" />
-                      <span className="text-xs font-bold text-white">{f.code}</span>
-                      <span className="truncate max-w-full text-[10px] text-slate-400">
-                        {holder ? holder.managerName : 'AI Seat'}
-                      </span>
-                    </button>
-                  );
+                {FRANCHISES.map(f => {
+                  const included = !auctionState.teams[f.code].isExcluded;
+                  return <button key={f.code} type="button" disabled={!isHost} aria-pressed={included}
+                    onClick={() => {
+                      const codes = FRANCHISES.filter(x => x.code === f.code ? !included : !auctionState.teams[x.code].isExcluded).map(x => x.code);
+                      if (codes.length) onSetMpFranchises?.(codes);
+                    }}
+                    className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center ${included ? 'border-amber-400 bg-amber-500/15' : 'border-slate-700 bg-slate-900/50 opacity-55'}`}>
+                    <TeamBadge franchise={f.code} size="sm" /><strong className="text-xs text-white">{f.code}</strong>
+                    <small className="text-slate-400">{included ? 'Included' : 'Excluded'}</small>
+                  </button>;
                 })}
               </div>
 
-              <h2 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-300">
-                Connected Managers ({participants.length})
-              </h2>
-              <div className="mt-2 space-y-2">
-                {participants.map((p) => (
-                  <div
-                    key={p.clientId}
-                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2 text-xs"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {p.franchise ? (
-                        <TeamBadge franchise={p.franchise} size="xs" />
-                      ) : (
-                        <span className="h-6 w-6 rounded-lg bg-slate-800" />
-                      )}
-                      <span className="font-semibold text-white">{p.managerName}</span>
-                      {p.isHost && (
-                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                          HOST
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[11px] font-semibold ${
-                          p.isReady ? 'text-emerald-400' : 'text-slate-400'
-                        }`}
-                      >
-                        {p.isReady ? 'Ready' : 'Waiting'}
-                      </span>
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          p.connected ? 'bg-emerald-400' : 'bg-rose-400'
-                        }`}
-                        title={p.connected ? 'Connected' : 'Disconnected'}
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div className="mt-5">
+                <RoomParticipants room={multiplayerRoom} clientId={clientId} onKick={onKickParticipant} onRemoveBot={onRemoveBot} />
               </div>
             </div>
 
@@ -263,23 +260,30 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                 </div>
 
                 <div>
+                  <span className="text-slate-400">Bot difficulty · Host only</span>
+                  {isHost ? <>
+                    <div className="mt-1.5 grid grid-cols-2 gap-2" role="group" aria-label="Bot difficulty">
+                      {BOT_DIFFICULTIES.map(difficulty => <button key={difficulty} type="button"
+                        aria-pressed={(multiplayerRoom.config.botDifficulty ?? 'medium') === difficulty}
+                        onClick={() => onUpdateMpConfig?.({ botDifficulty: difficulty })}
+                        className={`rounded-lg border px-2 py-2 font-semibold capitalize ${(multiplayerRoom.config.botDifficulty ?? 'medium') === difficulty
+                          ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 bg-slate-800/70 text-slate-300'}`}>
+                        {difficulty}
+                      </button>)}
+                    </div>
+                    <p className="mt-2 text-slate-400">{BOT_DIFFICULTY_DESCRIPTIONS[multiplayerRoom.config.botDifficulty ?? 'medium']}</p>
+                  </> : <p className="mt-2 font-semibold capitalize text-amber-300">{multiplayerRoom.config.botDifficulty ?? 'medium'}</p>}
+                </div>
+
+                <div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Countdown Timer</span>
                     <span className="font-mono-num font-bold text-sky-300">
                       {multiplayerRoom.config.timerSeconds}s
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={3}
-                    max={60}
-                    disabled={!isHost}
-                    value={multiplayerRoom.config.timerSeconds}
-                    onChange={(e) =>
-                      onUpdateMpConfig?.({ timerSeconds: Number(e.target.value) })
-                    }
-                    className="mt-1.5 w-full accent-amber-400 disabled:opacity-50"
-                  />
+                  <BidTimerSelect disabled={!isHost} value={multiplayerRoom.config.timerSeconds}
+                    onChange={seconds => onUpdateMpConfig?.({ timerSeconds: seconds })} />
                 </div>
 
                 <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-slate-300">
@@ -379,13 +383,13 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                Accelerated Round
+                Nomination round
               </span>
               <h1 className="text-2xl font-extrabold text-white">
                 Unsold Player Recalls ({unsoldPlayers.length} available)
               </h1>
               <p className="text-xs text-slate-300">
-                Each franchise may recall up to 3 unsold players. {activeUserFranchise} has{' '}
+                Nominate up to {rules.maxRecallsPerTeam} unsold players for another live bid. Every club can bid. {activeUserFranchise} has{' '}
                 <strong className="text-amber-300">{recallsLeft}</strong> recall(s) left.
               </p>
             </div>
@@ -420,17 +424,20 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
             />
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {unsoldPlayers.slice(0, 36).map((p) => (
+          <div className="mt-4 grid max-h-[60vh] gap-3 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+            {unsoldPlayers.map((p) => (
               <div
                 key={p.id}
                 className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-3"
               >
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
+                  <PlayerPortrait player={p} />
+                  <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-white">{p.name}</div>
                   <div className="text-[11px] text-slate-400">
-                    {p.role} • {p.country} • OVR {p.derivedRatings.overall} (EST) • Base{' '}
+                    {p.role} • {p.country} • OVR {p.derivedRatings.overall} • Base{' '}
                     {formatCurrencyLakhs(p.basePriceLakhs)}
+                  </div>
                   </div>
                 </div>
                 <button
@@ -440,7 +447,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                   className="ml-2 shrink-0 rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-300 border border-sky-400/30 hover:bg-sky-500/30 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="inline h-3 w-3 mr-1" aria-hidden="true" />
-                  Recall
+                  Nominate
                 </button>
               </div>
             ))}
@@ -473,12 +480,27 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   const highestTeamInfo = auctionState.highestBidder
     ? FRANCHISE_MAP[auctionState.highestBidder]
     : null;
+  const activity = [
+    ...auctionState.bidHistory.map(bid => ({ kind: 'bid' as const, timestamp: bid.timestamp, bid })),
+    ...(auctionState.resolutions ?? (auctionState.lastResolution ? [auctionState.lastResolution] : []))
+      .map(resolution => ({ kind: 'resolution' as const, timestamp: resolution.timestamp, resolution })),
+  ].sort((a, b) => b.timestamp - a.timestamp);
 
   return (
     <div className="arena-shell">
+      {inventoryOpen && <AuctionInventory auction={auctionState} players={playerMap} onClose={() => setInventoryOpen(false)} onInspect={onInspectPlayer} />}
+      {settingsOpen && <RoomSettingsDialog auction={auctionState} room={multiplayerRoom} isHost={isHost} settings={settings}
+        clientId={clientId} onKick={onKickParticipant} onRemoveBot={onRemoveBot}
+        onSettings={onSettings} onTimer={onTimer} onEnd={onEnd} onClose={() => setSettingsOpen(false)} />}
       {/* Top Broadcast Bar */}
+      {auctionState.phase === 'sold_reveal' && auctionState.lastResolution && (
+        <SoldCelebration key={auctionState.lastResolution.timestamp}
+          resolution={auctionState.lastResolution}
+          player={playerMap.get(auctionState.lastResolution.playerId)} />
+      )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
+          <span aria-label="VITBPL Auction" className="arena-brand">V<span>A</span></span>
           <span className="font-display text-sm font-bold uppercase text-amber-300">
             {rules.label}
           </span>
@@ -500,14 +522,10 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenTeamSquads(activeUserFranchise)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-700"
-          >
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            Team Squads
-          </button>
+          <button type="button" onClick={() => setInventoryOpen(true)} className="arena-tool"><List size={16} /> Inventory</button>
+          <button type="button" onClick={() => setSettingsOpen(true)} className="arena-tool"><Settings size={16} /> Settings</button>
+          {isMultiplayer && isHost && onDeleteRoom && <button type="button" onClick={onDeleteRoom}
+            className="rounded-lg border border-rose-500/50 px-2.5 py-1.5 text-xs font-bold text-rose-300">Close room</button>}
           {isHost && (
             <button
               type="button"
@@ -527,26 +545,6 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               )}
             </button>
           )}
-          {!isMultiplayer && onFastForwardLot && (
-            <button
-              type="button"
-              onClick={onFastForwardLot}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 font-semibold text-sky-300 hover:bg-sky-500/25"
-            >
-              <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
-              Skip / Sim Lot
-            </button>
-          )}
-          {!isMultiplayer && onSkipToComplete && (
-            <button
-              type="button"
-              onClick={onSkipToComplete}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25"
-            >
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-              Fast-Forward Auction
-            </button>
-          )}
         </div>
       </div>
 
@@ -557,22 +555,35 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
       )}
 
       {/* 3-Column Desktop Broadcast Layout */}
-      <div className="arena-layout">
+      <div className={`arena-layout ${clubsCollapsed ? 'clubs-collapsed' : ''} ${activityCollapsed ? 'activity-collapsed' : ''}`}>
+        <button type="button" className="arena-edge-toggle arena-edge-clubs"
+          aria-label={clubsCollapsed ? 'Expand clubs' : 'Collapse clubs'} aria-expanded={!clubsCollapsed}
+          aria-controls="arena-clubs-panel" title={clubsCollapsed ? 'Expand clubs' : 'Collapse clubs'}
+          onClick={() => setClubsCollapsed(value => !value)}>
+          {clubsCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+        </button>
+        <button type="button" className="arena-edge-toggle arena-edge-activity"
+          aria-label={activityCollapsed ? 'Expand activity' : 'Collapse activity'} aria-expanded={!activityCollapsed}
+          aria-controls="arena-activity-panel" title={activityCollapsed ? 'Expand activity' : 'Collapse activity'}
+          onClick={() => setActivityCollapsed(value => !value)}>
+          {activityCollapsed ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+        </button>
         {/* LEFT PANEL: Teams & Purses */}
         <aside
+          id="arena-clubs-panel"
           aria-label="Clubs (10) and Squad Counts"
           className="arena-clubs"
         >
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              Clubs (10)
-            </h2>
-            <span className="text-[11px] text-slate-400">
-              Max {rules.maxSquad} / {rules.maxOverseasSquad} OS
-            </span>
+          <div className="arena-panel-heading">
+            <button type="button" className="arena-panel-toggle arena-mobile-toggle" aria-label={clubsCollapsed ? 'Expand clubs' : 'Collapse clubs'}
+              aria-expanded={!clubsCollapsed} onClick={() => setClubsCollapsed(value => !value)}>
+              {clubsCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />} <span>Clubs</span>
+            </button>
+            <span className="arena-panel-title">Clubs</span>
+            {!clubsCollapsed && <span className="text-[11px] text-slate-400">Max {rules.maxSquad} / {rules.maxOverseasSquad} OS</span>}
           </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-            {FRANCHISES.map((f) => {
+          {!clubsCollapsed && <div className="arena-club-list grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            {FRANCHISES.filter(f => !auctionState.teams[f.code].isExcluded).map((f) => {
               const t = auctionState.teams[f.code];
               const os = getOverseasCount(t, playerMap);
               const isLeader = auctionState.highestBidder === f.code;
@@ -587,7 +598,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               return (
                 <div
                   key={f.code}
-                  className={`flex items-center justify-between rounded-xl border px-2.5 py-2 transition ${
+                  className={`arena-club-row rounded-xl border px-2.5 py-2 transition ${
                     isLeader
                       ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10'
                       : isUser
@@ -595,9 +606,10 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                       : 'border-slate-800/90 bg-slate-900/60'
                   }`}
                 >
-                  <button
+                  <div className="arena-club-summary"><button
                     type="button"
-                    onClick={() => onOpenTeamSquads(f.code)}
+                    onClick={() => toggleClub(f.code)}
+                    aria-expanded={expandedClubs.has(f.code)}
                     className="flex min-w-0 items-center gap-2 text-left"
                   >
                     <TeamBadge franchise={f.code} size="sm" variant="crest" />
@@ -622,9 +634,10 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                   </button>
 
                   <div className="text-right">
-                    <div className="font-mono-num text-xs font-bold text-amber-300">
+                    <button type="button" className="arena-purse-toggle" aria-label={`${expandedClubs.has(f.code) ? 'Collapse' : 'Expand'} ${f.name} squad`}
+                      aria-expanded={expandedClubs.has(f.code)} onClick={() => toggleClub(f.code)}><span className="font-mono-num text-xs font-bold text-amber-300">
                       {formatCurrencyLakhs(t.purseLakhs)}
-                    </div>
+                    </span><ChevronDown size={15} className={expandedClubs.has(f.code) ? 'chevron-open' : ''} /></button>
                     {mpHolder && !mpHolder.connected && isHost && onReplaceDisconnectedAI && (
                       <button
                         type="button"
@@ -636,10 +649,24 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                       </button>
                     )}
                   </div>
+                  </div>
+                  {expandedClubs.has(f.code) && <div className="arena-club-roster">
+                    {isMultiplayer && isHost && onSetMpFranchises && <button type="button" className="text-xs text-rose-300"
+                      onClick={() => { const codes = FRANCHISES.filter(x => x.code !== f.code && !auctionState.teams[x.code].isExcluded).map(x => x.code);
+                        if (codes.length && window.confirm('Remove ' + f.name + ' from this auction?')) onSetMpFranchises(codes); }}>Remove team</button>}
+                    {t.roster.length === 0 ? <p>No players purchased yet.</p> : t.roster.map(entry => {
+                      const player = playerMap.get(entry.playerId);
+                      return <div key={entry.playerId} className="arena-roster-player">
+                        <button type="button" onClick={() => player && onInspectPlayer(player)} disabled={!player}>
+                          <strong>{player?.name ?? entry.playerId}</strong><small>{player?.referenceRole ?? player?.role ?? 'Player'}</small>
+                        </button><span>{formatCurrencyLakhs(entry.purchasePriceLakhs)}</span>
+                      </div>;
+                    })}
+                  </div>}
                 </div>
               );
             })}
-          </div>
+          </div>}
         </aside>
 
         {/* CENTER PANEL: Active Player Stage & Bid Controls */}
@@ -715,10 +742,16 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
 
           {activePlayer ? (
             <>
+              <div className="arena-player-card">
               <div className="arena-player-header">
-                <div className="arena-portrait" aria-hidden="true">{activePlayer.initials}</div>
+                <PlayerPortrait player={activePlayer} />
                 <div className="min-w-0">
-                  <h1 className="arena-player-name">{activePlayer.name}</h1>
+                  <div className="arena-player-title">
+                    <h1 className="arena-player-name">{activePlayer.name}</h1>
+                    <span className="arena-ovr" aria-label={`Overall rating ${activePlayer.derivedRatings.overall}`}>
+                      <strong>{activePlayer.derivedRatings.overall}</strong><small>OVR</small>
+                    </span>
+                  </div>
                   <p className="mt-2 text-lg text-slate-300">{activePlayer.role} · {activePlayer.country}</p>
                   <p className="mt-3 text-sm text-slate-400">
                     Base <strong className="text-orange-400">{formatCurrencyLakhs(activePlayer.basePriceLakhs)}</strong>
@@ -727,31 +760,21 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                 </div>
               </div>
               {(() => {
-                const stats = activePlayer.historicalStats;
-                const bowling = activePlayer.bowlingCategory !== 'none';
-                const tiles = bowling
-                  ? [['Wickets', stats.wickets], ['Economy', stats.economy], ['Bowling avg', stats.bowlingAvg], ['Best bowling', stats.bestBowling]]
-                  : [['Runs', stats.runs], ['Average', stats.battingAvg], ['Strike rate', stats.strikeRate], ['Highest score', stats.highestScore]];
-                return (
-                  <div className="arena-section">
-                    <div className="arena-section-title">{bowling ? 'Bowling' : 'Batting'} <span>IPL career</span></div>
-                    <div className="arena-stat-grid">
-                      {tiles.map(([label, value]) => (
-                        <div className="arena-stat" key={String(label)}>
-                          <strong>{value ?? '—'}</strong><small>{label}</small>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
+                const { title, scope, tiles } = getPrimaryStats(activePlayer);
+                return <div className="arena-section">
+                  <div className="arena-section-title">{title} <span>{scope}</span></div>
+                  <div className="arena-stat-grid">{tiles.map(([label, value]) =>
+                    <div className="arena-stat" key={label}><strong>{value ?? '—'}</strong><small>{label}</small></div>
+                  )}</div>
+                </div>;
               })()}
               <div className="arena-section">
-                <div className="arena-section-title">In the IPL since 2023</div>
-                {activePlayer.historicalStats.recentWindow2023Plus ? (
+                <div className="arena-section-title">{activePlayer.domesticT20Stats ? 'SMAT since 2023' : activePlayer.internationalT20Stats ? 'T20I since 2023' : 'In the IPL since 2023'}</div>
+                {(activePlayer.domesticT20Stats ?? activePlayer.internationalT20Stats ?? activePlayer.historicalStats).recentWindow2023Plus ? (
                   <p className="text-sm text-slate-300">
-                    {activePlayer.historicalStats.recentWindow2023Plus.runs} runs · {activePlayer.historicalStats.recentWindow2023Plus.wickets} wickets
-                    {' · '}SR {activePlayer.historicalStats.recentWindow2023Plus.strikeRate?.toFixed(1) ?? '—'}
-                    {' · '}Economy {activePlayer.historicalStats.recentWindow2023Plus.economy?.toFixed(2) ?? '—'}
+                    {(activePlayer.domesticT20Stats ?? activePlayer.internationalT20Stats ?? activePlayer.historicalStats).recentWindow2023Plus?.runs} runs · {(activePlayer.domesticT20Stats ?? activePlayer.internationalT20Stats ?? activePlayer.historicalStats).recentWindow2023Plus?.wickets} wickets
+                    {' · '}SR {(activePlayer.domesticT20Stats ?? activePlayer.internationalT20Stats ?? activePlayer.historicalStats).recentWindow2023Plus?.strikeRate?.toFixed(1) ?? '—'}
+                    {' · '}Economy {(activePlayer.domesticT20Stats ?? activePlayer.internationalT20Stats ?? activePlayer.historicalStats).recentWindow2023Plus?.economy?.toFixed(2) ?? '—'}
                   </p>
                 ) : <p className="text-sm text-slate-400">Verified recent statistics unavailable.</p>}
               </div>
@@ -762,6 +785,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                     <span className="arena-tag" key={tag}>{tag}</span>
                   )}
                 </div>
+              </div>
               </div>
               <div className="arena-bid-deck">
                 <div>
@@ -795,7 +819,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                 >
                   {auctionState.highestBidder === activeUserFranchise
                     ? `LEADING (${formatCurrencyLakhs(auctionState.currentBidLakhs)})`
-                    : `PLACE BID • ${formatCurrencyLakhs(nextBidLakhs)}`}
+                    : <><Gavel size={18} aria-hidden="true" /> Place bid: {formatCurrencyLakhs(nextBidLakhs)}</>}
                 </button>
 
                 <button
@@ -847,9 +871,16 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
 
         {/* RIGHT PANEL: Live Bid History */}
         <aside
+          id="arena-activity-panel"
           aria-label="Live Bid History"
           className="arena-activity"
         >
+          <div className="arena-panel-heading"><button type="button" className="arena-panel-toggle arena-mobile-toggle"
+            aria-label={activityCollapsed ? 'Expand activity' : 'Collapse activity'} aria-expanded={!activityCollapsed}
+            onClick={() => setActivityCollapsed(value => !value)}>
+            {activityCollapsed ? <ChevronLeft size={16} /> : <ChevronRight size={16} />} <span>Activity</span>
+          </button><span className="arena-panel-title">Activity</span></div>
+          {!activityCollapsed && <>
           <div className="arena-feed-tabs">
             <button type="button" aria-pressed={feedTab === 'activity'} onClick={() => setFeedTab('activity')}>Activity</button>
             {isMultiplayer && <button type="button" aria-pressed={feedTab === 'chat'} onClick={() => setFeedTab('chat')}>Chat</button>}
@@ -860,33 +891,43 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               Activity
             </h2>
             <span className="text-[11px] text-slate-400">
-              {auctionState.bidHistory.length} bids
+              {activity.length} events
             </span>
           </div>
           <div className="max-h-[460px] space-y-2 overflow-y-auto pr-1">
-            {auctionState.bidHistory.length === 0 ? (
+            {activity.length === 0 ? (
               <p className="py-8 text-center text-xs text-slate-500">
                 No bids placed yet. Waiting for opening paddle.
               </p>
             ) : (
-              auctionState.bidHistory.slice(0, 35).map((entry) => (
+              activity.map(event => event.kind === 'resolution' ? (
+                <div key={`result_${event.timestamp}_${event.resolution.playerId}`} className="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs">
+                  <strong className={event.resolution.status === 'sold' ? 'text-emerald-300' : 'text-slate-400'}>
+                    {event.resolution.status === 'sold' ? 'Sold' : 'Unsold'}
+                  </strong>
+                  <span className="ml-2 text-white">{event.resolution.playerName}</span>
+                  {event.resolution.winningTeam && <p className="mt-1 text-slate-400">
+                    {event.resolution.winningTeam} · {formatCurrencyLakhs(event.resolution.priceLakhs)}
+                  </p>}
+                </div>
+              ) : (
                 <div
-                  key={entry.id}
+                  key={event.bid.id}
                   className="flex items-center justify-between rounded-xl border border-slate-800/90 bg-slate-900/70 px-3 py-2 text-xs"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <TeamBadge franchise={entry.franchise} size="sm" variant="crest" />
+                    <TeamBadge franchise={event.bid.franchise} size="sm" variant="crest" />
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-white">
-                        {entry.playerName}
+                        {event.bid.playerName}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        {entry.franchise} {entry.isAI ? '• AI' : '• Manager'}
+                        {event.bid.franchise} {event.bid.isAI ? '• AI' : '• Manager'}
                       </div>
                     </div>
                   </div>
                   <div className="ml-2 shrink-0 font-mono-num font-bold text-amber-300">
-                    {formatCurrencyLakhs(entry.amountLakhs)}
+                    {formatCurrencyLakhs(event.bid.amountLakhs)}
                   </div>
                 </div>
               ))
@@ -910,6 +951,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
             </form>
             {chatError && <p role="alert">{chatError}</p>}
           </div>}
+          </>}
         </aside>
       </div>
     </div>

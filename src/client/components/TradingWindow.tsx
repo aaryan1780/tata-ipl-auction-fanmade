@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeftRight, Lock, X } from 'lucide-react';
+import { AUCTION_MODE_RULES, FRANCHISES, FRANCHISE_MAP, formatCurrencyLakhs } from '@shared/constants';
+import { getOverseasCount } from '@shared/auctionEngine';
+import type { AuctionState, FranchiseCode, Player, TradeProposal } from '@shared/types';
+import { TeamBadge } from './TeamBadge';
+
+export function TradingWindow({ auction, user, players, trades, locked, onLock, onSquads, onTrade, onSignFreeAgent, onInspect }: {
+  auction: AuctionState; user: FranchiseCode; players: ReadonlyMap<string, Player>; trades: TradeProposal[];
+  locked: boolean; onLock: () => void; onSquads: () => void;
+  onSignFreeAgent: (id: string) => string; onInspect: (player: Player) => void;
+  onTrade: (p: Omit<TradeProposal, 'id' | 'status'>) => { accepted: boolean; reason: string };
+}) {
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<'trades' | 'agents'>('trades');
+  const [target, setTarget] = useState<FranchiseCode | ''>('');
+  const [offer, setOffer] = useState('');
+  const [request, setRequest] = useState('');
+  const [cash, setCash] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
+  const team = auction.teams[user];
+  const options = (code: FranchiseCode) => auction.teams[code].roster.map(r => players.get(r.playerId)).filter((p): p is Player => Boolean(p));
+  const submit = () => {
+    if (!target || !offer || !request) return;
+    const result = onTrade({ fromFranchise: user, toFranchise: target, offeredPlayerId: offer, requestedPlayerId: request, cashAdjustmentLakhs: cash });
+    setFeedback(result.reason);
+    if (result.accepted) { setOpen(false); setOffer(''); setRequest(''); setCash(0); }
+  };
+  return <div className="trading-layout">
+    <div className="trading-main">
+      <section className="trading-hero"><div><h2><ArrowLeftRight size={20} /> Transfer window</h2>
+        <p>Swap players or sign free agents before the season starts.</p></div><span className={locked ? 'locked-pill' : 'open-pill'}>{locked ? 'Locked' : 'Open'}</span>
+        <div className="trading-actions"><button className="trade-primary" disabled={locked} onClick={() => { setFeedback(''); setOpen(true); }}><ArrowLeftRight size={16} /> Propose trade</button>
+          <button disabled={locked} onClick={onLock}><Lock size={16} /> Lock window</button></div>
+      </section>
+      <div className="inventory-tabs"><button aria-pressed={tab === 'trades'} onClick={() => setTab('trades')}>Trades</button>
+        <button aria-pressed={tab === 'agents'} onClick={() => setTab('agents')}>Free agents ({auction.unsoldIds.length})</button></div>
+      {tab === 'agents' ? <section className="trade-history"><h3>Free agents</h3>{feedback && <p role="status">{feedback}</p>}
+        <div className="inventory-grid">{auction.unsoldIds.map(id => players.get(id)).filter((p): p is Player => Boolean(p)).map(p =>
+          <div key={p.id} className="inventory-card"><button onClick={() => onInspect(p)}>{p.name}</button><small>{p.role}</small>
+            <button disabled={locked} onClick={() => setFeedback(onSignFreeAgent(p.id))}>Sign · {formatCurrencyLakhs(p.basePriceLakhs)}</button></div>)}</div>
+        {!auction.unsoldIds.length && <p>No free agents available.</p>}</section> :
+      <section className="trade-history"><h3>Trade history ({trades.length})</h3>
+        {feedback && <p role="status">{feedback}</p>}
+        {trades.length ? trades.map(t => <div key={t.id} className="trade-history-row"><strong>{t.fromFranchise} → {t.toFranchise}</strong>
+          <span>{players.get(t.offeredPlayerId)?.name} ↔ {players.get(t.requestedPlayerId)?.name}</span><small>{t.status}</small></div>) :
+          <div className="trade-empty"><strong>No trades yet</strong><p>Swap players or purse cash with another franchise.</p>
+            {!locked && <button onClick={() => setOpen(true)}>Propose your first trade</button>}</div>}
+      </section>}
+      <section className="trade-continue"><div><strong>Done trading?</strong><p>Lock the window and set your Playing XI.</p></div>
+        <button className="trade-primary" onClick={() => { onLock(); onSquads(); }}><Lock size={16} /> Lock &amp; continue</button></section>
+    </div>
+    <aside className="trade-team"><div className="trade-team-heading"><TeamBadge franchise={user} size="md" /><div><small>Your franchise</small><strong>{FRANCHISE_MAP[user].name}</strong></div></div>
+      <div className="trade-metrics"><div><small>Purse left</small><strong>{formatCurrencyLakhs(team.purseLakhs)}</strong></div>
+        <div><small>Squad</small><strong>{team.roster.length}/{AUCTION_MODE_RULES[auction.config.mode].maxSquad}</strong></div>
+        <div><small>Overseas</small><strong>{getOverseasCount(team, players)}</strong></div></div>
+      <p>Trades can swap players and purse cash.</p></aside>
+    {open && <dialog ref={dialog} className="trade-dialog" onCancel={e => { e.preventDefault(); setOpen(false); }}>
+      <header><h2><ArrowLeftRight size={20} /> Propose trade offer</h2><button onClick={() => setOpen(false)} aria-label="Close trade offer"><X size={20} /></button></header>
+      <label>Trade with franchise<select value={target} onChange={e => { setTarget(e.target.value as FranchiseCode | ''); setRequest(''); }}>
+        <option value="">Select a franchise</option>{FRANCHISES.filter(f => f.code !== user && !auction.teams[f.code].isExcluded).map(f => <option key={f.code} value={f.code}>{f.name}</option>)}</select></label>
+      <div className="trade-fields"><label>Offer from your squad<select value={offer} onChange={e => setOffer(e.target.value)}><option value="">Select player</option>
+        {options(user).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <label>Request from opponent<select disabled={!target} value={request} onChange={e => setRequest(e.target.value)}><option value="">Select player</option>
+          {target && options(target).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
+      <div className="trade-cash"><label>Purse cash adjustment <strong>₹{(cash / 100).toFixed(2)} Cr</strong>
+        <input type="range" min={-500} max={1000} step={25} value={cash} onChange={e => setCash(Number(e.target.value))} /></label>
+        <div><span>Ask for cash</span><span>Even swap</span><span>Offer cash</span></div></div>
+      {!target && <p className="trade-warning">Select a franchise.</p>}
+      <footer><button onClick={() => setOpen(false)}>Cancel</button><button className="trade-primary" disabled={!target || !offer || !request} onClick={submit}>Send trade proposal</button></footer>
+    </dialog>}
+  </div>;
+}

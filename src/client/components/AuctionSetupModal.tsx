@@ -1,3 +1,4 @@
+import { BidTimerSelect } from './BidTimerSelect';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { X, Users, Play, Link2 } from 'lucide-react';
 import { AUCTION_MODE_RULES } from '@shared/constants';
@@ -11,6 +12,8 @@ interface AuctionSetupModalProps {
   defaultTimer: number;
   activeRooms: MultiplayerRoomSummary[];
   roomHistory: MultiplayerRoomSummary[];
+  clientId?: string;
+  onDeleteRoom?: (code: string) => void;
   serverError: string | null;
   onStartSolo: (mode: AuctionMode, timerSeconds: number) => void;
   onCreateRoom: (mode: AuctionMode, timerSeconds: number) => void;
@@ -24,6 +27,8 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
   defaultTimer,
   activeRooms,
   roomHistory,
+  clientId,
+  onDeleteRoom,
   serverError,
   onStartSolo,
   onCreateRoom,
@@ -123,21 +128,13 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
                     htmlFor={timerInputId}
                     className="text-xs font-semibold uppercase tracking-wider text-slate-400"
                   >
-                    Bid Countdown Timer (3–60 seconds)
+                    Bid Countdown Timer
                   </label>
                   <span className="font-mono-num text-sm font-bold text-sky-300">
                     {timerSeconds}s
                   </span>
                 </div>
-                <input
-                  id={timerInputId}
-                  type="range"
-                  min={3}
-                  max={60}
-                  value={timerSeconds}
-                  onChange={(e) => setTimerSeconds(Number(e.target.value))}
-                  className="mt-2 w-full accent-amber-400"
-                />
+                <BidTimerSelect id={timerInputId} value={timerSeconds} onChange={setTimerSeconds} />
               </div>
 
               {serverError && kind === 'create_room' && (
@@ -231,6 +228,10 @@ export const AuctionSetupModal: React.FC<AuctionSetupModalProps> = ({
                             Host: {r.hostName} • {AUCTION_MODE_RULES[r.mode].label} • {r.phase}
                           </span>
                         </div>
+                        {r.hostClientId === clientId && onDeleteRoom && (
+                          <button type="button" onClick={() => onDeleteRoom(r.roomCode)}
+                            className="ml-2 rounded-lg border border-rose-500/40 px-2 py-1 text-rose-300">Close</button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onJoinRoom(r.roomCode)}

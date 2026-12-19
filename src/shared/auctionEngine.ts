@@ -1,3 +1,6 @@
+import { minimumLineupAdditions } from './lineupEligibility.js';
+import { isViableBowler } from './squadValidator.js';
+import { normalizeBidTimer } from './bidTimer.js';
 import {
   AUCTION_MODE_RULES,
   BID_INCREMENT_HIGH_LAKHS,
@@ -100,6 +103,10 @@ export function canTeamBid(
   if (state.highestBidder === franchise) {
     return { allowed: false, reason: 'You already hold the highest bid', nextBidLakhs };
   }
+  if (team.isExcluded) return { allowed: false, reason: 'Franchise excluded by host', nextBidLakhs };
+  if (team.isVacant) {
+    return { allowed: false, reason: 'This franchise is waiting for a manager', nextBidLakhs };
+  }
   if (team.roster.length >= rules.maxSquad) {
     return {
       allowed: false,
@@ -126,6 +133,14 @@ export function canTeamBid(
     };
   }
 
+  const remainingSlots = rules.maxSquad - team.roster.length - 1;
+  if (remainingSlots < rules.playingXISize) {
+    const roster = team.roster.map(r => playerMap.get(r.playerId)).filter((p): p is Player => Boolean(p));
+    if (minimumLineupAdditions([...roster, player], state.config.mode) > remainingSlots) {
+      return { allowed: false, reason: 'Keep enough squad slots for a legal playing lineup', nextBidLakhs };
+    }
+  }
+
   return { allowed: true, nextBidLakhs };
 }
 
@@ -137,8 +152,8 @@ export function createAuctionState(
   const rules = AUCTION_MODE_RULES[config.mode];
   const rng = new SeededRNG(config.seed);
 
-  const clampedTimer = Math.max(3, Math.min(60, Math.round(config.timerSeconds)));
-  const cleanConfig: AuctionConfig = { ...config, timerSeconds: clampedTimer };
+  const clampedTimer = normalizeBidTimer(config.timerSeconds);
+  const cleanConfig: AuctionConfig = { ...config, timerSeconds: clampedTimer, botDifficulty: config.botDifficulty ?? 'medium' };
 
   // Build ordered pool and shuffle within each auctionSet for realistic unpredictability
   const ordered = buildAuctionPool(allPlayers, config.mode);
@@ -195,6 +210,7 @@ export function createAuctionState(
     recallQueue: [],
     recallTurnIndex: 0,
     lastResolution: null,
+    resolutions: [],
   };
 }
 
@@ -306,6 +322,9 @@ export function resolveCurrentLot(
       ],
     };
 
+    const resolution: NonNullable<AuctionState['lastResolution']> = {
+      playerId: player.id, playerName: player.name, status: 'sold', winningTeam: winner, priceLakhs: price, timestamp,
+    };
     return {
       ...state,
       phase: 'sold_reveal',
@@ -316,31 +335,22 @@ export function resolveCurrentLot(
       },
       soldPlayerIds: [...state.soldPlayerIds, player.id],
       unsoldIds: state.unsoldIds.filter((id) => id !== player.id),
-      lastResolution: {
-        playerId: player.id,
-        playerName: player.name,
-        status: 'sold',
-        winningTeam: winner,
-        priceLakhs: price,
-        timestamp,
-      },
+      lastResolution: resolution,
+      resolutions: [...(state.resolutions ?? (state.lastResolution ? [state.lastResolution] : [])), resolution],
     };
   }
 
   const alreadyUnsold = state.unsoldIds.includes(player.id);
+  const resolution: NonNullable<AuctionState['lastResolution']> = {
+    playerId: player.id, playerName: player.name, status: 'unsold', winningTeam: null, priceLakhs: 0, timestamp,
+  };
   return {
     ...state,
     phase: 'unsold_reveal',
     countdownRemaining: 0,
     unsoldIds: alreadyUnsold ? state.unsoldIds : [...state.unsoldIds, player.id],
-    lastResolution: {
-      playerId: player.id,
-      playerName: player.name,
-      status: 'unsold',
-      winningTeam: null,
-      priceLakhs: 0,
-      timestamp,
-    },
+    lastResolution: resolution,
+    resolutions: [...(state.resolutions ?? (state.lastResolution ? [state.lastResolution] : [])), resolution],
   };
 }
 
@@ -364,12 +374,12 @@ export function tickAuctionCountdown(
 
 export function allTeamsFull(state: AuctionState): boolean {
   const rules = AUCTION_MODE_RULES[state.config.mode];
-  return FRANCHISES.every((f) => state.teams[f.code].roster.length >= rules.maxSquad);
+  return FRANCHISES.every((f) => state.teams[f.code].isExcluded || state.teams[f.code].roster.length >= rules.maxSquad);
 }
 
 export function anyTeamNeedsMinimum(state: AuctionState): boolean {
   const rules = AUCTION_MODE_RULES[state.config.mode];
-  return FRANCHISES.some((f) => state.teams[f.code].roster.length < rules.minSquad);
+  return FRANCHISES.some((f) => !state.teams[f.code].isExcluded && state.teams[f.code].roster.length < rules.minSquad);
 }
 
 export function advanceToNextLot(state: AuctionState): AuctionState {
@@ -404,7 +414,7 @@ export function advanceToNextLot(state: AuctionState): AuctionState {
     const hasRecallableUnsold = state.unsoldIds.length > 0;
     const anyRecallsLeft = FRANCHISES.some(
       (f) =>
-        resetTeams[f.code].recallsUsed < rules.maxRecallsPerTeam &&
+        !resetTeams[f.code].isExcluded && resetTeams[f.code].recallsUsed < rules.maxRecallsPerTeam &&
         resetTeams[f.code].roster.length < rules.maxSquad
     );
 
@@ -506,80 +516,52 @@ export function finishAuctionAndEnsureLegalSquads(
 ): AuctionState {
   const rules = AUCTION_MODE_RULES[state.config.mode];
   const soldSet = new Set(state.soldPlayerIds);
+  const auctionPool = new Set(state.playerOrder);
   const teams = { ...state.teams };
 
-  const availablePool = allPlayers
-    .filter((p) => {
-      if (soldSet.has(p.id)) return false;
-      if (state.config.mode === 'legends') return p.pool === 'legends';
-      return p.pool === 'modern';
-    })
-    .sort((a, b) => a.basePriceLakhs - b.basePriceLakhs || b.derivedRatings.overall - a.derivedRatings.overall);
-
-  for (const f of FRANCHISES) {
-    let team = teams[f.code];
-    while (team.roster.length < rules.minSquad) {
+  const rng = new SeededRNG(state.config.seed ^ 0x51a7);
+  const availablePool = rng.shuffle(allPlayers.filter(p =>
+    !soldSet.has(p.id) && auctionPool.has(p.id) &&
+    p.pool === (state.config.mode === 'legends' ? 'legends' : 'modern')
+  ));
+  const active = FRANCHISES.filter(f => !teams[f.code].isExcluded);
+  // Allocate one player per team per pass, so early teams cannot exhaust
+  // the wicketkeepers and bowlers before the other teams are considered.
+  for (let pass = 0; pass < rules.maxSquad; pass++) {
+    let changed = false;
+    for (const f of rng.shuffle(active)) {
+      const team = teams[f.code];
+      const roster = team.roster.map(r => playerMap.get(r.playerId)).filter((p): p is Player => Boolean(p));
+      const needed = minimumLineupAdditions(roster, state.config.mode);
+      if (team.roster.length >= rules.minSquad && needed === 0) continue;
+      if (team.roster.length >= rules.maxSquad) continue;
       const osCount = getOverseasCount(team, playerMap);
-      const hasWK = team.roster.some((r) => playerMap.get(r.playerId)?.isWicketkeeper);
-
-      // Find best affordable legal player
-      const idx = availablePool.findIndex((p) => {
-        if (soldSet.has(p.id)) return false;
-        if (p.isOverseas && osCount >= rules.maxOverseasSquad) return false;
-        const slotsAfter = Math.max(0, rules.minSquad - (team.roster.length + 1));
-        if (p.basePriceLakhs > team.purseLakhs - slotsAfter * MIN_PLAYER_RESERVE_LAKHS) {
-          // fallback to cheapest if purse tight
-          return p.basePriceLakhs <= team.purseLakhs && p.basePriceLakhs <= 50;
-        }
-        if (!hasWK && !p.isWicketkeeper) {
-          const wkExists = availablePool.some(
-            (cand) =>
-              !soldSet.has(cand.id) &&
-              cand.isWicketkeeper &&
-              (!cand.isOverseas || osCount < rules.maxOverseasSquad) &&
-              cand.basePriceLakhs <= team.purseLakhs
-          );
-          if (wkExists) return false;
-        }
-        return true;
-      });
-
-      const fallbackIdx =
-        idx >= 0
-          ? idx
-          : availablePool.findIndex(
-              (p) =>
-                !soldSet.has(p.id) &&
-                (!p.isOverseas || osCount < rules.maxOverseasSquad) &&
-                p.basePriceLakhs <= team.purseLakhs
-            );
-
-      const emergencyIdx =
-        fallbackIdx >= 0
-          ? fallbackIdx
-          : availablePool.findIndex(
-              (p) => !soldSet.has(p.id) && (!p.isOverseas || osCount < rules.maxOverseasSquad)
-            );
-
-      if (emergencyIdx < 0) break;
-      const picked = availablePool[emergencyIdx];
+      const bowlers = roster.filter(isViableBowler).length;
+      const hasKeeper = roster.some(p => p.isWicketkeeper);
+      const domestic = roster.filter(p => !p.isOverseas).length;
+      const minBowlers = Math.ceil(rules.matchOvers / rules.maxOversPerBowler);
+      const candidates = availablePool.filter(p => {
+        if (soldSet.has(p.id) || (p.isOverseas && osCount >= rules.maxOverseasSquad)) return false;
+        const reserve = Math.max(0, rules.minSquad - team.roster.length - 1) * MIN_PLAYER_RESERVE_LAKHS;
+        return p.basePriceLakhs <= team.purseLakhs - reserve;
+      }).map(p => ({
+        player: p,
+        score: (!hasKeeper && p.isWicketkeeper ? 8 : 0) +
+          (bowlers < minBowlers && isViableBowler(p) ? 6 : 0) +
+          (!p.isOverseas && domestic < rules.playingXISize ? 2 : 0) +
+          rng.next() * 2 - p.basePriceLakhs / 10000
+      })).sort((a, b) => b.score - a.score);
+      const picked = candidates.find(({ player }) =>
+        minimumLineupAdditions([...roster, player], state.config.mode) <= rules.maxSquad - team.roster.length - 1
+      )?.player;
+      if (!picked) continue;
       soldSet.add(picked.id);
-      const pay = Math.min(team.purseLakhs, picked.basePriceLakhs);
-      team = {
-        ...team,
-        purseLakhs: team.purseLakhs - pay,
-        roster: [
-          ...team.roster,
-          {
-            playerId: picked.id,
-            purchasePriceLakhs: pay,
-            acquiredVia: 'recall',
-            setCategory: picked.auctionSet,
-          },
-        ],
-      };
+      teams[f.code] = { ...team, purseLakhs: team.purseLakhs - picked.basePriceLakhs,
+        roster: [...team.roster, { playerId: picked.id, purchasePriceLakhs: picked.basePriceLakhs,
+          acquiredVia: 'recall', setCategory: picked.auctionSet }] };
+      changed = true;
     }
-    teams[f.code] = team;
+    if (!changed) break;
   }
 
   return {

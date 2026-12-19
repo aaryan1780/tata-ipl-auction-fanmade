@@ -1,6 +1,7 @@
 node_modules
 dist
 data/rooms/*.json
+data/rooms/archive/
 !data/rooms/.gitkeep
 *.log
 .DS_Store

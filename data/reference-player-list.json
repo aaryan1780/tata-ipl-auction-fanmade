@@ -1,0 +1,4066 @@
+[
+  [
+    [
+      "PLAYER",
+      "ROLE",
+      "COUNTRY",
+      "BASE PRICE",
+      "SET",
+      "MATCHES",
+      "RUNS",
+      "WICKETS"
+    ],
+    [
+      "Adam Milne",
+      "Bowler",
+      "NZ ✈",
+      "₹2 Cr",
+      "Set 2",
+      "11",
+      "0",
+      "7"
+    ],
+    [
+      "Aiden Markram",
+      "Batter",
+      "RSA ✈",
+      "₹2 Cr",
+      "Set 1",
+      "69",
+      "1,671",
+      "0"
+    ],
+    [
+      "Akeal Hosein",
+      "Bowler",
+      "WI ✈",
+      "₹2 Cr",
+      "Set 2",
+      "8",
+      "0",
+      "9"
+    ],
+    [
+      "Anrich Nortje",
+      "Bowler",
+      "RSA ✈",
+      "₹2 Cr",
+      "Set 2",
+      "49",
+      "0",
+      "61"
+    ],
+    [
+      "Arshdeep Singh",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "97",
+      "0",
+      "111"
+    ],
+    [
+      "Ashutosh Sharma",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Set 1",
+      "32",
+      "564",
+      "0"
+    ],
+    [
+      "Axar Patel",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "177",
+      "2,089",
+      "139"
+    ],
+    [
+      "Ben Stokes",
+      "All-rounder",
+      "ENG ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "85",
+      "1,511",
+      "51"
+    ],
+    [
+      "Bhuvneshwar Kumar",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Set 2",
+      "206",
+      "0",
+      "226"
+    ],
+    [
+      "Cameron Green",
+      "All-rounder",
+      "AUS ✈",
+      "₹2 Cr",
+      "AL1",
+      "43",
+      "1,029",
+      "0"
+    ],
+    [
+      "Dan Lawrence",
+      "All-rounder",
+      "ENG ✈",
+      "₹2 Cr",
+      "AL1",
+      "123",
+      "2,472",
+      "38"
+    ],
+    [
+      "David Miller",
+      "Batter",
+      "RSA ✈",
+      "₹2 Cr",
+      "Set 1",
+      "152",
+      "3,288",
+      "0"
+    ],
+    [
+      "Finn Allen",
+      "Wicket-keeper",
+      "NZ ✈",
+      "₹2 Cr",
+      "AL1",
+      "11",
+      "349",
+      "0"
+    ],
+    [
+      "Gerald Coetzee",
+      "Bowler",
+      "RSA ✈",
+      "₹2 Cr",
+      "Set 2",
+      "14",
+      "0",
+      "15"
+    ],
+    [
+      "Hardik Pandya",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "162",
+      "2,955",
+      "82"
+    ],
+    [
+      "Heinrich Klaasen",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "64",
+      "2,104",
+      "0"
+    ],
+    [
+      "Ishan Kishan",
+      "Wicket-keeper",
+      "IND",
+      "₹2 Cr",
+      "AL1",
+      "134",
+      "3,600",
+      "0"
+    ],
+    [
+      "Jacob Duffy",
+      "Bowler",
+      "NZ ✈",
+      "₹2 Cr",
+      "Set 2",
+      "6",
+      "0",
+      "9"
+    ],
+    [
+      "Jason Holder",
+      "All-rounder",
+      "WI ✈",
+      "₹2 Cr",
+      "AL1",
+      "57",
+      "324",
+      "70"
+    ],
+    [
+      "Jasprit Bumrah",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "158",
+      "0",
+      "187"
+    ],
+    [
+      "Jofra Archer",
+      "Bowler",
+      "ENG ✈",
+      "₹2 Cr",
+      "Set 2",
+      "68",
+      "0",
+      "84"
+    ],
+    [
+      "Jos Buttler",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "138",
+      "4,646",
+      "0"
+    ],
+    [
+      "Josh Hazlewood",
+      "Bowler",
+      "AUS ✈",
+      "₹2 Cr",
+      "Set 2",
+      "52",
+      "0",
+      "72"
+    ],
+    [
+      "Josh Inglis",
+      "Wicket-keeper",
+      "AUS ✈",
+      "₹2 Cr",
+      "AL1",
+      "17",
+      "544",
+      "0"
+    ],
+    [
+      "Kagiso Rabada",
+      "Bowler",
+      "RSA ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "101",
+      "0",
+      "148"
+    ],
+    [
+      "KL Rahul",
+      "Wicket-keeper",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "160",
+      "5,815",
+      "0"
+    ],
+    [
+      "Kyle Jamieson",
+      "Bowler",
+      "NZ ✈",
+      "₹2 Cr",
+      "Set 2",
+      "15",
+      "0",
+      "16"
+    ],
+    [
+      "Lungi Ngidi",
+      "Bowler",
+      "RSA ✈",
+      "₹2 Cr",
+      "Set 2",
+      "28",
+      "0",
+      "42"
+    ],
+    [
+      "Maheesh Theekshana",
+      "Bowler",
+      "SL ✈",
+      "₹2 Cr",
+      "Set 2",
+      "38",
+      "0",
+      "36"
+    ],
+    [
+      "Mahli Beardman",
+      "Bowler",
+      "AUS ✈",
+      "₹2 Cr",
+      "Set 2",
+      "14",
+      "0",
+      "18"
+    ],
+    [
+      "Marcus Stoinis",
+      "All-rounder",
+      "AUS ✈",
+      "₹2 Cr",
+      "AL1",
+      "123",
+      "2,242",
+      "46"
+    ],
+    [
+      "Matheesha Pathirana",
+      "Bowler",
+      "SL ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "33",
+      "0",
+      "47"
+    ],
+    [
+      "Mohammed Shami",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "132",
+      "0",
+      "145"
+    ],
+    [
+      "Mohammed Siraj",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Set 2",
+      "125",
+      "0",
+      "128"
+    ],
+    [
+      "Nahid Rana",
+      "Bowler",
+      "BAN ✈",
+      "₹2 Cr",
+      "Set 2",
+      "10",
+      "0",
+      "17"
+    ],
+    [
+      "Nicholas Pooran",
+      "Wicket-keeper",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "104",
+      "2,527",
+      "0"
+    ],
+    [
+      "Noor Ahmad",
+      "Bowler",
+      "AFG ✈",
+      "₹2 Cr",
+      "Set 2",
+      "51",
+      "0",
+      "61"
+    ],
+    [
+      "Pat Cummins",
+      "Bowler",
+      "AUS ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "80",
+      "0",
+      "87"
+    ],
+    [
+      "Phil Salt",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹2 Cr",
+      "AL1",
+      "40",
+      "1,258",
+      "0"
+    ],
+    [
+      "Priyansh Arya",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Set 1",
+      "31",
+      "909",
+      "0"
+    ],
+    [
+      "Rachin Ravindra",
+      "All-rounder",
+      "NZ ✈",
+      "₹2 Cr",
+      "AL1",
+      "18",
+      "413",
+      "0"
+    ],
+    [
+      "Rahul Tewatia",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "AL1",
+      "124",
+      "1,302",
+      "32"
+    ],
+    [
+      "Rashid Khan",
+      "Bowler",
+      "AFG ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "153",
+      "0",
+      "179"
+    ],
+    [
+      "Ravi Bishnoi",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Set 2",
+      "86",
+      "0",
+      "83"
+    ],
+    [
+      "Ravindra Jadeja",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "267",
+      "3,526",
+      "180"
+    ],
+    [
+      "Rinku Singh",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Set 1",
+      "72",
+      "1,394",
+      "0"
+    ],
+    [
+      "Rishabh Pant",
+      "Wicket-keeper",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "139",
+      "3,865",
+      "0"
+    ],
+    [
+      "Rohit Sharma",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "281",
+      "7,329",
+      "0"
+    ],
+    [
+      "Ruturaj Gaikwad",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Set 1",
+      "85",
+      "2,839",
+      "0"
+    ],
+    [
+      "Ryan Rickelton",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹2 Cr",
+      "AL1",
+      "26",
+      "836",
+      "0"
+    ],
+    [
+      "Sam Curran",
+      "All-rounder",
+      "ENG ✈",
+      "₹2 Cr",
+      "AL1",
+      "64",
+      "997",
+      "59"
+    ],
+    [
+      "Sanju Samson",
+      "Wicket-keeper",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "190",
+      "5,181",
+      "0"
+    ],
+    [
+      "Shai Hope",
+      "Wicket-keeper",
+      "WI ✈",
+      "₹2 Cr",
+      "AL1",
+      "155",
+      "4,657",
+      "0"
+    ],
+    [
+      "Shimron Hetmyer",
+      "Batter",
+      "WI ✈",
+      "₹2 Cr",
+      "Set 1",
+      "94",
+      "1,560",
+      "0"
+    ],
+    [
+      "Shivam Dube",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "AL1",
+      "92",
+      "2,129",
+      "6"
+    ],
+    [
+      "Shreyas Iyer",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "147",
+      "4,229",
+      "0"
+    ],
+    [
+      "Shubman Gill",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "134",
+      "4,598",
+      "0"
+    ],
+    [
+      "Sonny Baker",
+      "Bowler",
+      "ENG ✈",
+      "₹2 Cr",
+      "Set 2",
+      "37",
+      "0",
+      "60"
+    ],
+    [
+      "Sunil Narine",
+      "All-rounder",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "201",
+      "1,820",
+      "207"
+    ],
+    [
+      "Suryakumar Yadav",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "179",
+      "4,581",
+      "0"
+    ],
+    [
+      "Tim David",
+      "Batter",
+      "AUS ✈",
+      "₹2 Cr",
+      "Set 1",
+      "66",
+      "1,151",
+      "0"
+    ],
+    [
+      "Tom Curran",
+      "All-rounder",
+      "ENG ✈",
+      "₹2 Cr",
+      "AL1",
+      "137",
+      "1,610",
+      "124"
+    ],
+    [
+      "Trent Boult",
+      "Bowler",
+      "NZ ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "124",
+      "0",
+      "145"
+    ],
+    [
+      "Vaibhav Suryavanshi",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Set 1",
+      "23",
+      "1,028",
+      "0"
+    ],
+    [
+      "Varun Chakaravarthy",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "94",
+      "0",
+      "111"
+    ],
+    [
+      "Venkatesh Iyer",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "AL1",
+      "68",
+      "1,677",
+      "3"
+    ],
+    [
+      "Virat Kohli",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "282",
+      "9,336",
+      "0"
+    ],
+    [
+      "Wanindu Hasaranga",
+      "All-rounder",
+      "SL ✈",
+      "₹2 Cr",
+      "AL1",
+      "37",
+      "81",
+      "46"
+    ],
+    [
+      "Will Jacks",
+      "All-rounder",
+      "ENG ✈",
+      "₹2 Cr",
+      "AL1",
+      "28",
+      "602",
+      "10"
+    ],
+    [
+      "Yashasvi Jaiswal",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "82",
+      "2,593",
+      "0"
+    ],
+    [
+      "Yuzvendra Chahal",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Set 2",
+      "189",
+      "0",
+      "233"
+    ],
+    [
+      "Abhishek Sharma",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "92",
+      "2,379",
+      "11"
+    ],
+    [
+      "Ayush Mhatre",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "13",
+      "441",
+      "0"
+    ],
+    [
+      "Azmatullah Omarzai",
+      "All-rounder",
+      "AFG ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "20",
+      "151",
+      "15"
+    ],
+    [
+      "Cooper Connolly",
+      "All-rounder",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "14",
+      "491",
+      "0"
+    ],
+    [
+      "Corbin Bosch",
+      "All-rounder",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "9",
+      "97",
+      "13"
+    ],
+    [
+      "Dhruv Jurel",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "57",
+      "1,195",
+      "0"
+    ],
+    [
+      "Harshal Patel",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "123",
+      "0",
+      "151"
+    ],
+    [
+      "Jamie Overton",
+      "All-rounder",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "13",
+      "151",
+      "14"
+    ],
+    [
+      "Krunal Pandya",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "158",
+      "1,982",
+      "107"
+    ],
+    [
+      "Naman Dhir",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "37",
+      "710",
+      "0"
+    ],
+    [
+      "Prabhsimran Singh",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "66",
+      "1,865",
+      "0"
+    ],
+    [
+      "Prasidh Krishna",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "78",
+      "0",
+      "90"
+    ],
+    [
+      "Rajat Patidar",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "57",
+      "1,612",
+      "0"
+    ],
+    [
+      "Riyan Parag",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "97",
+      "1,875",
+      "9"
+    ],
+    [
+      "Romario Shepherd",
+      "All-rounder",
+      "WI ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "33",
+      "268",
+      "17"
+    ],
+    [
+      "Sai Sudharsan",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "57",
+      "2,515",
+      "0"
+    ],
+    [
+      "Sameer Rizvi",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "25",
+      "424",
+      "0"
+    ],
+    [
+      "Sandeep Sharma",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "142",
+      "0",
+      "151"
+    ],
+    [
+      "Shardul Thakur",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "114",
+      "349",
+      "119"
+    ],
+    [
+      "Shashank Singh",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "54",
+      "905",
+      "5"
+    ],
+    [
+      "Spencer Johnson",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "12",
+      "0",
+      "7"
+    ],
+    [
+      "Tilak Varma",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "68",
+      "1,858",
+      "0"
+    ],
+    [
+      "Tim Seifert",
+      "Wicket-keeper",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "6",
+      "45",
+      "0"
+    ],
+    [
+      "Tristan Stubbs",
+      "Batter",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "47",
+      "980",
+      "0"
+    ],
+    [
+      "Vipraj Nigam",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "19",
+      "157",
+      "13"
+    ],
+    [
+      "Washington Sundar",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "83",
+      "888",
+      "40"
+    ],
+    [
+      "Abdul Samad",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "71",
+      "857",
+      "2"
+    ],
+    [
+      "Abishek Porel",
+      "Wicket-keeper",
+      "IND",
+      "₹1 Cr",
+      "WK1",
+      "36",
+      "769",
+      "0"
+    ],
+    [
+      "Akash Deep",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "14",
+      "0",
+      "10"
+    ],
+    [
+      "Allah Mohammad Ghazanfar",
+      "Bowler",
+      "AFG ✈",
+      "₹1 Cr",
+      "FA1",
+      "11",
+      "0",
+      "15"
+    ],
+    [
+      "Angkrish Raghuvanshi",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "35",
+      "885",
+      "0"
+    ],
+    [
+      "Aniket Verma",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "24",
+      "315",
+      "0"
+    ],
+    [
+      "Anshul Kamboj",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "25",
+      "0",
+      "31"
+    ],
+    [
+      "Auqib Nabi",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "5",
+      "14",
+      "0"
+    ],
+    [
+      "Avesh Khan",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "82",
+      "0",
+      "93"
+    ],
+    [
+      "Ayush Badoni",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "66",
+      "1,178",
+      "0"
+    ],
+    [
+      "Chetan Sakariya",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "20",
+      "0",
+      "20"
+    ],
+    [
+      "Deepak Chahar",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "103",
+      "0",
+      "96"
+    ],
+    [
+      "Deepak Hooda",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "125",
+      "1,496",
+      "10"
+    ],
+    [
+      "Devdutt Padikkal",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "90",
+      "2,270",
+      "0"
+    ],
+    [
+      "Devon Conway",
+      "Wicket-keeper",
+      "NZ ✈",
+      "₹1 Cr",
+      "WK1",
+      "29",
+      "1,080",
+      "0"
+    ],
+    [
+      "Dewald Brevis",
+      "Batter",
+      "RSA ✈",
+      "₹1 Cr",
+      "Set 2",
+      "27",
+      "606",
+      "0"
+    ],
+    [
+      "Dilshan Madushanka",
+      "Bowler",
+      "SL ✈",
+      "₹1 Cr",
+      "UFA1",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "Donovan Ferreira",
+      "All-rounder",
+      "RSA ✈",
+      "₹1 Cr",
+      "Set 2",
+      "18",
+      "326",
+      "1"
+    ],
+    [
+      "Eshan Malinga",
+      "Bowler",
+      "SL ✈",
+      "₹1 Cr",
+      "FA1",
+      "22",
+      "0",
+      "33"
+    ],
+    [
+      "Glenn Phillips",
+      "Batter",
+      "NZ ✈",
+      "₹1 Cr",
+      "Set 2",
+      "14",
+      "132",
+      "0"
+    ],
+    [
+      "Harpreet Brar",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "51",
+      "249",
+      "37"
+    ],
+    [
+      "Harshit Rana",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "33",
+      "0",
+      "40"
+    ],
+    [
+      "Ishant Sharma",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "117",
+      "0",
+      "96"
+    ],
+    [
+      "Jaydev Unadkat",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "116",
+      "0",
+      "114"
+    ],
+    [
+      "Jitesh Sharma",
+      "Wicket-keeper",
+      "IND",
+      "₹1 Cr",
+      "WK1",
+      "71",
+      "1,107",
+      "0"
+    ],
+    [
+      "Kartik Tyagi",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "34",
+      "0",
+      "33"
+    ],
+    [
+      "Karun Nair",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "86",
+      "1,712",
+      "0"
+    ],
+    [
+      "Khaleel Ahmed",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "76",
+      "0",
+      "91"
+    ],
+    [
+      "Kuldeep Singh Yadav",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "111",
+      "210",
+      "112"
+    ],
+    [
+      "Manish Pandey",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "180",
+      "4,012",
+      "0"
+    ],
+    [
+      "Mayank Agarwal",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "130",
+      "2,756",
+      "0"
+    ],
+    [
+      "Mayank Markande",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "40",
+      "0",
+      "37"
+    ],
+    [
+      "Mayank Yadav",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "10",
+      "0",
+      "9"
+    ],
+    [
+      "Mitchell Santner",
+      "All-rounder",
+      "NZ ✈",
+      "₹1 Cr",
+      "Set 2",
+      "35",
+      "136",
+      "30"
+    ],
+    [
+      "Mohsin Khan",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "31",
+      "0",
+      "38"
+    ],
+    [
+      "Mujeeb Ur Rahman",
+      "Bowler",
+      "AFG ✈",
+      "₹1 Cr",
+      "FA1",
+      "20",
+      "0",
+      "20"
+    ],
+    [
+      "Mukesh Kumar",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "42",
+      "0",
+      "42"
+    ],
+    [
+      "Nandre Burger",
+      "Bowler",
+      "RSA ✈",
+      "₹1 Cr",
+      "FA1",
+      "18",
+      "0",
+      "21"
+    ],
+    [
+      "Nathan Ellis",
+      "Bowler",
+      "AUS ✈",
+      "₹1 Cr",
+      "FA1",
+      "17",
+      "0",
+      "19"
+    ],
+    [
+      "Nathan Smith",
+      "All-rounder",
+      "NZ ✈",
+      "₹1 Cr",
+      "Set 2",
+      "25",
+      "167",
+      "22"
+    ],
+    [
+      "Nehal Wadhera",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "45",
+      "784",
+      "0"
+    ],
+    [
+      "Nikhil Chaudhary",
+      "All-rounder",
+      "AUS ✈",
+      "₹1 Cr",
+      "Set 2",
+      "59",
+      "1,152",
+      "28"
+    ],
+    [
+      "Nitish Kumar Reddy",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "42",
+      "787",
+      "13"
+    ],
+    [
+      "Nitish Rana",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "127",
+      "3,078",
+      "0"
+    ],
+    [
+      "Nuwan Thushara",
+      "Bowler",
+      "SL ✈",
+      "₹1 Cr",
+      "FA1",
+      "8",
+      "0",
+      "9"
+    ],
+    [
+      "Pathum Nissanka",
+      "Batter",
+      "SL ✈",
+      "₹1 Cr",
+      "Set 2",
+      "10",
+      "278",
+      "0"
+    ],
+    [
+      "Prince Yadav",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "20",
+      "0",
+      "19"
+    ],
+    [
+      "Quinton De Kock",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹1 Cr",
+      "WK1",
+      "118",
+      "3,441",
+      "0"
+    ],
+    [
+      "R Sai Kishore",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "28",
+      "0",
+      "33"
+    ],
+    [
+      "Rahul Chahar",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "80",
+      "0",
+      "75"
+    ],
+    [
+      "Rahul Tripathi",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "100",
+      "2,291",
+      "0"
+    ],
+    [
+      "Ramandeep Singh",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "38",
+      "299",
+      "7"
+    ],
+    [
+      "Rasikh Salam",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "25",
+      "0",
+      "29"
+    ],
+    [
+      "Rovman Powell",
+      "Batter",
+      "WI ✈",
+      "₹1 Cr",
+      "Set 2",
+      "39",
+      "555",
+      "0"
+    ],
+    [
+      "Salil Arora",
+      "Wicket-keeper",
+      "IND",
+      "₹1 Cr",
+      "WK1",
+      "14",
+      "156",
+      "0"
+    ],
+    [
+      "Sarfaraz Khan",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "58",
+      "746",
+      "0"
+    ],
+    [
+      "Shahbaz Ahmed",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "63",
+      "603",
+      "27"
+    ],
+    [
+      "Shahrukh Khan",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "64",
+      "775",
+      "0"
+    ],
+    [
+      "Sherfane Rutherford",
+      "Batter",
+      "WI ✈",
+      "₹1 Cr",
+      "Set 2",
+      "31",
+      "520",
+      "0"
+    ],
+    [
+      "Shubham Dubey",
+      "Batter",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "20",
+      "220",
+      "0"
+    ],
+    [
+      "Suryansh Shedge",
+      "All-rounder",
+      "IND",
+      "₹1 Cr",
+      "Set 2",
+      "12",
+      "165",
+      "0"
+    ],
+    [
+      "Suyash Sharma",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "39",
+      "0",
+      "27"
+    ],
+    [
+      "T Natarajan",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "74",
+      "0",
+      "73"
+    ],
+    [
+      "Tushar Deshpande",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "53",
+      "0",
+      "55"
+    ],
+    [
+      "Urvil Patel",
+      "Wicket-keeper",
+      "IND",
+      "₹1 Cr",
+      "WK1",
+      "10",
+      "197",
+      "0"
+    ],
+    [
+      "Vaibhav Arora",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "43",
+      "0",
+      "47"
+    ],
+    [
+      "Wiaan Mulder",
+      "All-rounder",
+      "RSA ✈",
+      "₹1 Cr",
+      "UAL1",
+      "1",
+      "9",
+      "0"
+    ],
+    [
+      "William O'Rourke",
+      "Bowler",
+      "NZ ✈",
+      "₹1 Cr",
+      "UFA1",
+      "1",
+      "0",
+      "6"
+    ],
+    [
+      "Yash Dayal",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "43",
+      "0",
+      "41"
+    ],
+    [
+      "Yash Thakur",
+      "Bowler",
+      "IND",
+      "₹1 Cr",
+      "FA1",
+      "22",
+      "0",
+      "27"
+    ],
+    [
+      "Ashok Sharma",
+      "Bowler",
+      "IND",
+      "₹75 L",
+      "FA2",
+      "6",
+      "0",
+      "6"
+    ],
+    [
+      "Ben Dwarshuis",
+      "Bowler",
+      "AUS ✈",
+      "₹75 L",
+      "UFA1",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "Blessing Muzarabani",
+      "Bowler",
+      "ZIM ✈",
+      "₹75 L",
+      "UFA1",
+      "1",
+      "0",
+      "4"
+    ],
+    [
+      "Brydon Carse",
+      "Bowler",
+      "ENG ✈",
+      "₹75 L",
+      "FA2",
+      "49",
+      "305",
+      "45"
+    ],
+    [
+      "Dasun Shanaka",
+      "All-rounder",
+      "SL ✈",
+      "₹75 L",
+      "AL2",
+      "10",
+      "89",
+      "1"
+    ],
+    [
+      "Dushmantha Chameera",
+      "Bowler",
+      "SL ✈",
+      "₹75 L",
+      "FA2",
+      "21",
+      "0",
+      "13"
+    ],
+    [
+      "George Linde",
+      "All-rounder",
+      "RSA ✈",
+      "₹75 L",
+      "UAL1",
+      "3",
+      "31",
+      "1"
+    ],
+    [
+      "Jack Edwards",
+      "All-rounder",
+      "AUS ✈",
+      "₹75 L",
+      "AL2",
+      "56",
+      "563",
+      "62"
+    ],
+    [
+      "James Coles",
+      "All-rounder",
+      "ENG ✈",
+      "₹75 L",
+      "AL2",
+      "81",
+      "1,472",
+      "52"
+    ],
+    [
+      "Jayant Yadav",
+      "All-rounder",
+      "IND",
+      "₹75 L",
+      "AL2",
+      "10",
+      "0",
+      "7"
+    ],
+    [
+      "Jordan Cox",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹75 L",
+      "WK1",
+      "135",
+      "2,989",
+      "0"
+    ],
+    [
+      "Kwena Maphaka",
+      "Bowler",
+      "RSA ✈",
+      "₹75 L",
+      "UFA1",
+      "1",
+      "8",
+      "2"
+    ],
+    [
+      "Lhuan-dre Pretorius",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹75 L",
+      "WK1",
+      "67",
+      "1,820",
+      "0"
+    ],
+    [
+      "Navdeep Saini",
+      "Bowler",
+      "IND",
+      "₹75 L",
+      "FA2",
+      "34",
+      "0",
+      "23"
+    ],
+    [
+      "Prithvi Shaw",
+      "Batter",
+      "IND",
+      "₹75 L",
+      "Set 2",
+      "26",
+      "507",
+      "0"
+    ],
+    [
+      "Reece Topley",
+      "Bowler",
+      "ENG ✈",
+      "₹75 L",
+      "FA2",
+      "6",
+      "0",
+      "5"
+    ],
+    [
+      "Richard Gleeson",
+      "Bowler",
+      "ENG ✈",
+      "₹75 L",
+      "UFA1",
+      "1",
+      "2",
+      "2"
+    ],
+    [
+      "Shamar Joseph",
+      "Bowler",
+      "WI ✈",
+      "₹75 L",
+      "FA2",
+      "56",
+      "59",
+      "69"
+    ],
+    [
+      "Tom Banton",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹75 L",
+      "WK1",
+      "156",
+      "3,855",
+      "0"
+    ],
+    [
+      "Xavier Bartlett",
+      "Bowler",
+      "AUS ✈",
+      "₹75 L",
+      "FA2",
+      "13",
+      "0",
+      "7"
+    ],
+    [
+      "Akash Singh",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "12",
+      "0",
+      "13"
+    ],
+    [
+      "Anukul Roy",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "25",
+      "78",
+      "15"
+    ],
+    [
+      "Arjun Tendulkar",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "6",
+      "18",
+      "4"
+    ],
+    [
+      "Arshad Khan",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "27",
+      "0",
+      "18"
+    ],
+    [
+      "Ashwani Kumar",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "10",
+      "0",
+      "17"
+    ],
+    [
+      "Atharva Taide",
+      "Batter",
+      "IND",
+      "₹50 L",
+      "UBA1",
+      "10",
+      "260",
+      "0"
+    ],
+    [
+      "Brijesh Sharma",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "13",
+      "2",
+      "14"
+    ],
+    [
+      "Digvesh Rathi",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "23",
+      "0",
+      "19"
+    ],
+    [
+      "Fazalhaq Farooqi",
+      "Bowler",
+      "AFG ✈",
+      "₹50 L",
+      "UFA1",
+      "12",
+      "0",
+      "6"
+    ],
+    [
+      "Gurjapneet Singh",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "8",
+      "0",
+      "4"
+    ],
+    [
+      "Harsh Dubey",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "11",
+      "0",
+      "13"
+    ],
+    [
+      "Himmat Singh",
+      "Batter",
+      "IND",
+      "₹50 L",
+      "UBA1",
+      "9",
+      "92",
+      "0"
+    ],
+    [
+      "Kartik Sharma",
+      "Wicket-keeper",
+      "IND",
+      "₹50 L",
+      "UWK1",
+      "11",
+      "295",
+      "0"
+    ],
+    [
+      "Kumar Kartikeya",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "16",
+      "0",
+      "12"
+    ],
+    [
+      "Kumar Kushagra",
+      "Wicket-keeper",
+      "IND",
+      "₹50 L",
+      "UWK1",
+      "5",
+      "21",
+      "0"
+    ],
+    [
+      "Madhav Tiwari",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "5",
+      "0",
+      "4"
+    ],
+    [
+      "Manav Suthar",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "5",
+      "0",
+      "2"
+    ],
+    [
+      "Manimaran Siddharth",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "9",
+      "0",
+      "9"
+    ],
+    [
+      "Mukesh Choudhary",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "24",
+      "0",
+      "25"
+    ],
+    [
+      "Mukul Choudhary",
+      "Batter",
+      "IND",
+      "₹50 L",
+      "UBA1",
+      "10",
+      "170",
+      "0"
+    ],
+    [
+      "Musheer Khan",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "Nishant Sindhu",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "8",
+      "63",
+      "0"
+    ],
+    [
+      "Paul Walter",
+      "Batter",
+      "ENG ✈",
+      "₹50 L",
+      "UBA1",
+      "121",
+      "2,483",
+      "0"
+    ],
+    [
+      "Praful Hinge",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "7",
+      "0",
+      "14"
+    ],
+    [
+      "Prashant Veer",
+      "Batter",
+      "IND",
+      "₹50 L",
+      "UBA1",
+      "6",
+      "90",
+      "0"
+    ],
+    [
+      "Pravin Dubey",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "5",
+      "0",
+      "2"
+    ],
+    [
+      "Raghu Sharma",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "6",
+      "0",
+      "1"
+    ],
+    [
+      "Rahmanullah Gurbaz",
+      "Wicket-keeper",
+      "AFG ✈",
+      "₹50 L",
+      "UWK1",
+      "18",
+      "363",
+      "0"
+    ],
+    [
+      "Raj Bawa",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "8",
+      "35",
+      "2"
+    ],
+    [
+      "Ravichandran Smaran",
+      "Batter",
+      "IND",
+      "₹50 L",
+      "UBA1",
+      "6",
+      "19",
+      "0"
+    ],
+    [
+      "Robin Minz",
+      "Wicket-keeper",
+      "IND",
+      "₹50 L",
+      "UWK1",
+      "4",
+      "12",
+      "0"
+    ],
+    [
+      "Sakib Hussain",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "11",
+      "0",
+      "15"
+    ],
+    [
+      "Shivang Kumar",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "13",
+      "53",
+      "9"
+    ],
+    [
+      "Simarjeet Singh",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "14",
+      "0",
+      "11"
+    ],
+    [
+      "Vignesh Puthur",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "5",
+      "0",
+      "6"
+    ],
+    [
+      "Vijaykumar Vyshak",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "26",
+      "0",
+      "26"
+    ],
+    [
+      "Vishnu Vinod",
+      "Wicket-keeper",
+      "IND",
+      "₹50 L",
+      "UWK1",
+      "7",
+      "71",
+      "0"
+    ],
+    [
+      "Yash Raj Punja",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "8",
+      "0",
+      "9"
+    ],
+    [
+      "Yudhvir Singh Charak",
+      "All-rounder",
+      "IND",
+      "₹50 L",
+      "UAL1",
+      "9",
+      "22",
+      "8"
+    ],
+    [
+      "Zeeshan Ansari",
+      "Bowler",
+      "IND",
+      "₹50 L",
+      "UFA1",
+      "10",
+      "0",
+      "6"
+    ],
+    [
+      "Abhinav Manohar",
+      "Batter",
+      "IND",
+      "₹40 L",
+      "UBA1",
+      "27",
+      "292",
+      "0"
+    ],
+    [
+      "Akshat Raghuwanshi",
+      "Batter",
+      "IND",
+      "₹40 L",
+      "UBA1",
+      "2",
+      "29",
+      "0"
+    ],
+    [
+      "Arshin Kulkarni",
+      "All-rounder",
+      "IND",
+      "₹40 L",
+      "UAL1",
+      "4",
+      "26",
+      "0"
+    ],
+    [
+      "Abhinandan Singh",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "1",
+      "0",
+      "3"
+    ],
+    [
+      "Anuj Rawat",
+      "Wicket-keeper",
+      "IND",
+      "₹30 L",
+      "UWK1",
+      "23",
+      "431",
+      "0"
+    ],
+    [
+      "Ashwin Hebbar",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "13",
+      "344",
+      "0"
+    ],
+    [
+      "Bailapudi Yeswanth",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "11",
+      "0",
+      "12"
+    ],
+    [
+      "Danish Malewar",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "2",
+      "2",
+      "0"
+    ],
+    [
+      "Gurnoor Brar",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "–",
+      "–",
+      "–"
+    ],
+    [
+      "Kanishk Chouhan",
+      "All-rounder",
+      "IND",
+      "₹30 L",
+      "UAL1",
+      "5",
+      "0",
+      "5"
+    ],
+    [
+      "Kodimela Himateja",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "6",
+      "315",
+      "0"
+    ],
+    [
+      "Krains Fuletra",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "7",
+      "44",
+      "10"
+    ],
+    [
+      "Krish Bhagat",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "2",
+      "10",
+      "0"
+    ],
+    [
+      "Ramakrishna Ghosh",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "Ravi Singh",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "1",
+      "4",
+      "0"
+    ],
+    [
+      "Sahil Parakh",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "4",
+      "46",
+      "0"
+    ],
+    [
+      "Samant Jakhar",
+      "All-rounder",
+      "IND",
+      "₹30 L",
+      "UAL1",
+      "7",
+      "98",
+      "8"
+    ],
+    [
+      "Saurabh Dubey",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "1",
+      "4",
+      "5"
+    ],
+    [
+      "Shreyas Gopal",
+      "All-rounder",
+      "IND",
+      "₹30 L",
+      "UAL1",
+      "4",
+      "0",
+      "3"
+    ],
+    [
+      "Siddharth Joon",
+      "Wicket-keeper",
+      "IND",
+      "₹30 L",
+      "UWK1",
+      "–",
+      "–",
+      "–"
+    ],
+    [
+      "Sukhdeep Singh Bajwa",
+      "All-rounder",
+      "IND",
+      "₹30 L",
+      "UAL1",
+      "10",
+      "0",
+      "17"
+    ],
+    [
+      "Sushant Mishra",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "1",
+      "1",
+      "2"
+    ],
+    [
+      "Tejasvi Dahiya",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "2",
+      "12",
+      "0"
+    ],
+    [
+      "Tripurana Vijay",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "Uday Saharan",
+      "Batter",
+      "IND",
+      "₹30 L",
+      "UBA1",
+      "10",
+      "231",
+      "0"
+    ],
+    [
+      "Vicky Ostwal",
+      "Bowler",
+      "IND",
+      "₹30 L",
+      "UFA1",
+      "6",
+      "52",
+      "9"
+    ],
+    [
+      "Vikalp Tiwari",
+      "All-rounder",
+      "IND",
+      "₹30 L",
+      "UAL1",
+      "6",
+      "237",
+      "0"
+    ]
+  ],
+  [
+    [
+      "PLAYER",
+      "ROLE",
+      "COUNTRY",
+      "BASE PRICE",
+      "SET",
+      "MATCHES",
+      "RUNS",
+      "WICKETS"
+    ],
+    [
+      "AB de Villiers",
+      "Batter",
+      "RSA ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "252",
+      "6,772",
+      "0"
+    ],
+    [
+      "Andre Russell",
+      "All-rounder",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "217",
+      "3,767",
+      "181"
+    ],
+    [
+      "Bhuvneshwar Kumar",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "295",
+      "427",
+      "312"
+    ],
+    [
+      "Chris Gayle",
+      "Batter",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "218",
+      "6,929",
+      "38"
+    ],
+    [
+      "David Warner",
+      "Batter",
+      "AUS ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "292",
+      "9,821",
+      "0"
+    ],
+    [
+      "Dwayne Bravo",
+      "All-rounder",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "247",
+      "2,787",
+      "261"
+    ],
+    [
+      "Hardik Pandya",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "293",
+      "5,185",
+      "196"
+    ],
+    [
+      "Jasprit Bumrah",
+      "Bowler",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "250",
+      "87",
+      "310"
+    ],
+    [
+      "Lasith Malinga",
+      "Bowler",
+      "SL ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "205",
+      "224",
+      "278"
+    ],
+    [
+      "MS Dhoni",
+      "Wicket-keeper",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "355",
+      "7,023",
+      "0"
+    ],
+    [
+      "Ravindra Jadeja",
+      "All-rounder",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "333",
+      "4,034",
+      "231"
+    ],
+    [
+      "Rohit Sharma",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "428",
+      "11,373",
+      "16"
+    ],
+    [
+      "Shane Watson",
+      "All-rounder",
+      "AUS ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "203",
+      "5,345",
+      "140"
+    ],
+    [
+      "Sunil Narine",
+      "All-rounder",
+      "WI ✈",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "248",
+      "1,975",
+      "257"
+    ],
+    [
+      "Suresh Raina",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "273",
+      "7,085",
+      "38"
+    ],
+    [
+      "Virat Kohli",
+      "Batter",
+      "IND",
+      "₹2 Cr",
+      "Marquee Set 1",
+      "393",
+      "13,315",
+      "8"
+    ],
+    [
+      "Abhishek Sharma",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "161",
+      "4,418",
+      "23"
+    ],
+    [
+      "Adam Gilchrist",
+      "Wicket-keeper",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "WK1",
+      "93",
+      "2,341",
+      "1"
+    ],
+    [
+      "Ajinkya Rahane",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "220",
+      "5,742",
+      "1"
+    ],
+    [
+      "Ambati Rayudu",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "200",
+      "4,390",
+      "0"
+    ],
+    [
+      "Amit Mishra",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "172",
+      "381",
+      "190"
+    ],
+    [
+      "Anil Kumble",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "42",
+      "35",
+      "45"
+    ],
+    [
+      "Arshdeep Singh",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "188",
+      "150",
+      "251"
+    ],
+    [
+      "Ashish Nehra",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "114",
+      "69",
+      "137"
+    ],
+    [
+      "Avesh Khan",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "105",
+      "95",
+      "120"
+    ],
+    [
+      "Axar Patel",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "282",
+      "2,901",
+      "246"
+    ],
+    [
+      "Ben Stokes",
+      "All-rounder",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "85",
+      "1,511",
+      "51"
+    ],
+    [
+      "Brendon McCullum",
+      "Batter",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "180",
+      "5,027",
+      "0"
+    ],
+    [
+      "Brett Lee",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "63",
+      "225",
+      "53"
+    ],
+    [
+      "Cameron Green",
+      "All-rounder",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "70",
+      "1,664",
+      "37"
+    ],
+    [
+      "Dale Steyn",
+      "Bowler",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "141",
+      "187",
+      "159"
+    ],
+    [
+      "David Miller",
+      "Batter",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "278",
+      "6,066",
+      "0"
+    ],
+    [
+      "Deepak Chahar",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "127",
+      "195",
+      "127"
+    ],
+    [
+      "Dhawal Kulkarni",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "94",
+      "105",
+      "89"
+    ],
+    [
+      "Dhruv Jurel",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "55",
+      "1,207",
+      "0"
+    ],
+    [
+      "Dinesh Karthik",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "299",
+      "5,529",
+      "0"
+    ],
+    [
+      "Faf du Plessis",
+      "Batter",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "199",
+      "6,260",
+      "0"
+    ],
+    [
+      "Gautam Gambhir",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "186",
+      "5,135",
+      "0"
+    ],
+    [
+      "Glenn Maxwell",
+      "All-rounder",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "265",
+      "5,605",
+      "92"
+    ],
+    [
+      "Glenn McGrath",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "16",
+      "9",
+      "17"
+    ],
+    [
+      "Harbhajan Singh",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "189",
+      "941",
+      "175"
+    ],
+    [
+      "Harry Brook",
+      "Batter",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "79",
+      "1,960",
+      "0"
+    ],
+    [
+      "Harshal Patel",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "146",
+      "357",
+      "180"
+    ],
+    [
+      "Harshit Rana",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "45",
+      "160",
+      "56"
+    ],
+    [
+      "Heinrich Klaasen",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "114",
+      "3,104",
+      "0"
+    ],
+    [
+      "Imran Tahir",
+      "Bowler",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "96",
+      "52",
+      "143"
+    ],
+    [
+      "Irfan Pathan",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "124",
+      "1,322",
+      "107"
+    ],
+    [
+      "Ishan Kishan",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "196",
+      "5,526",
+      "0"
+    ],
+    [
+      "Ishant Sharma",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "131",
+      "65",
+      "104"
+    ],
+    [
+      "Jacques Kallis",
+      "All-rounder",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "122",
+      "3,059",
+      "77"
+    ],
+    [
+      "Jason Holder",
+      "All-rounder",
+      "WI ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "149",
+      "1,214",
+      "179"
+    ],
+    [
+      "Jaydev Unadkat",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "125",
+      "201",
+      "128"
+    ],
+    [
+      "Jofra Archer",
+      "Bowler",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "119",
+      "455",
+      "152"
+    ],
+    [
+      "Jos Buttler",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "WK1",
+      "288",
+      "8,993",
+      "0"
+    ],
+    [
+      "Josh Hazlewood",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "109",
+      "43",
+      "149"
+    ],
+    [
+      "Kagiso Rabada",
+      "Bowler",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "177",
+      "446",
+      "229"
+    ],
+    [
+      "Kane Williamson",
+      "Batter",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "167",
+      "4,669",
+      "6"
+    ],
+    [
+      "Khaleel Ahmed",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "94",
+      "3",
+      "108"
+    ],
+    [
+      "Kieron Pollard",
+      "All-rounder",
+      "WI ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "274",
+      "4,931",
+      "108"
+    ],
+    [
+      "KL Rahul",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "222",
+      "7,977",
+      "0"
+    ],
+    [
+      "Krunal Pandya",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "177",
+      "2,106",
+      "122"
+    ],
+    [
+      "Kuldeep Yadav",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "162",
+      "258",
+      "207"
+    ],
+    [
+      "Lakshmipathy Balaji",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "77",
+      "36",
+      "83"
+    ],
+    [
+      "Marcus Stoinis",
+      "All-rounder",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "198",
+      "3,630",
+      "98"
+    ],
+    [
+      "Matthew Hayden",
+      "Batter",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "41",
+      "1,415",
+      "0"
+    ],
+    [
+      "Michael Hussey",
+      "Batter",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "92",
+      "2,698",
+      "0"
+    ],
+    [
+      "Mitchell Johnson",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "84",
+      "276",
+      "100"
+    ],
+    [
+      "Mitchell Marsh",
+      "All-rounder",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "153",
+      "4,111",
+      "54"
+    ],
+    [
+      "Mitchell Santner",
+      "All-rounder",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "170",
+      "1,232",
+      "181"
+    ],
+    [
+      "Mitchell Starc",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "122",
+      "209",
+      "155"
+    ],
+    [
+      "Moeen Ali",
+      "All-rounder",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "158",
+      "2,347",
+      "91"
+    ],
+    [
+      "Mohammed Shami",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "156",
+      "122",
+      "169"
+    ],
+    [
+      "Mohammed Siraj",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "142",
+      "131",
+      "145"
+    ],
+    [
+      "Mohit Sharma",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "128",
+      "128",
+      "140"
+    ],
+    [
+      "Morne Morkel",
+      "Bowler",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "113",
+      "148",
+      "120"
+    ],
+    [
+      "Mukesh Kumar",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "56",
+      "15",
+      "60"
+    ],
+    [
+      "Munaf Patel",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "66",
+      "39",
+      "78"
+    ],
+    [
+      "Murali Vijay",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "114",
+      "2,740",
+      "0"
+    ],
+    [
+      "Mustafizur Rahman",
+      "Bowler",
+      "BAN ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "178",
+      "114",
+      "218"
+    ],
+    [
+      "Muttiah Muralitharan",
+      "Bowler",
+      "SL ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "78",
+      "21",
+      "77"
+    ],
+    [
+      "Nicholas Pooran",
+      "Wicket-keeper",
+      "WI ✈",
+      "₹1.5 Cr",
+      "WK1",
+      "202",
+      "4,704",
+      "0"
+    ],
+    [
+      "Nitish Kumar Reddy",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "53",
+      "1,010",
+      "21"
+    ],
+    [
+      "Nitish Rana",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "128",
+      "3,093",
+      "10"
+    ],
+    [
+      "Noor Ahmad",
+      "Bowler",
+      "AFG ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "51",
+      "31",
+      "61"
+    ],
+    [
+      "Pat Cummins",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "135",
+      "797",
+      "150"
+    ],
+    [
+      "Phil Salt",
+      "Wicket-keeper",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "WK1",
+      "103",
+      "3,110",
+      "0"
+    ],
+    [
+      "Piyush Chawla",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "199",
+      "624",
+      "196"
+    ],
+    [
+      "Pragyan Ojha",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "96",
+      "26",
+      "99"
+    ],
+    [
+      "Prasidh Krishna",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "86",
+      "17",
+      "100"
+    ],
+    [
+      "Praveen Kumar",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "128",
+      "347",
+      "96"
+    ],
+    [
+      "Quinton de Kock",
+      "Wicket-keeper",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "WK1",
+      "223",
+      "6,430",
+      "0"
+    ],
+    [
+      "Rahul Chahar",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "85",
+      "134",
+      "82"
+    ],
+    [
+      "Rahul Dravid",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "89",
+      "2,205",
+      "0"
+    ],
+    [
+      "Rahul Tewatia",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "116",
+      "1,302",
+      "32"
+    ],
+    [
+      "Rahul Tripathi",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "104",
+      "2,388",
+      "0"
+    ],
+    [
+      "Rajat Bhatia",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "95",
+      "342",
+      "71"
+    ],
+    [
+      "Rajat Patidar",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "52",
+      "1,612",
+      "0"
+    ],
+    [
+      "Rashid Khan",
+      "Bowler",
+      "AFG ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "154",
+      "644",
+      "181"
+    ],
+    [
+      "Ravi Bishnoi",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "132",
+      "110",
+      "147"
+    ],
+    [
+      "Ravichandran Ashwin",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "281",
+      "1,017",
+      "254"
+    ],
+    [
+      "Rinku Singh",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "100",
+      "2,006",
+      "3"
+    ],
+    [
+      "Rishabh Pant",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "206",
+      "5,021",
+      "0"
+    ],
+    [
+      "Riyan Parag",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "100",
+      "1,985",
+      "13"
+    ],
+    [
+      "Robin Uthappa",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "212",
+      "5,201",
+      "0"
+    ],
+    [
+      "RP Singh",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "91",
+      "55",
+      "105"
+    ],
+    [
+      "Ruturaj Gaikwad",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "105",
+      "3,472",
+      "0"
+    ],
+    [
+      "Sachin Tendulkar",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "79",
+      "2,344",
+      "1"
+    ],
+    [
+      "Sai Kishore",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "29",
+      "18",
+      "37"
+    ],
+    [
+      "Sai Sudharsan",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "57",
+      "2,515",
+      "0"
+    ],
+    [
+      "Sam Curran",
+      "All-rounder",
+      "ENG ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "143",
+      "1,741",
+      "127"
+    ],
+    [
+      "Sanath Jayasuriya",
+      "All-rounder",
+      "SL ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "60",
+      "1,383",
+      "32"
+    ],
+    [
+      "Sandeep Sharma",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "144",
+      "61",
+      "152"
+    ],
+    [
+      "Sanju Samson",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "264",
+      "6,906",
+      "0"
+    ],
+    [
+      "Shahbaz Ahmed",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "61",
+      "603",
+      "28"
+    ],
+    [
+      "Shahid Afridi",
+      "All-rounder",
+      "PAK ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "25",
+      "327",
+      "30"
+    ],
+    [
+      "Shakib Al Hasan",
+      "All-rounder",
+      "BAN ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "183",
+      "3,090",
+      "194"
+    ],
+    [
+      "Shane Warne",
+      "Bowler",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "55",
+      "198",
+      "57"
+    ],
+    [
+      "Shardul Thakur",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "134",
+      "418",
+      "152"
+    ],
+    [
+      "Shaun Pollock",
+      "All-rounder",
+      "RSA ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "24",
+      "233",
+      "25"
+    ],
+    [
+      "Shikhar Dhawan",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "287",
+      "8,528",
+      "4"
+    ],
+    [
+      "Shivam Dube",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "157",
+      "3,159",
+      "43"
+    ],
+    [
+      "Shoaib Akhtar",
+      "Bowler",
+      "PAK ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "17",
+      "23",
+      "22"
+    ],
+    [
+      "Shreyas Iyer",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "214",
+      "6,005",
+      "0"
+    ],
+    [
+      "Shubman Gill",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "166",
+      "5,444",
+      "0"
+    ],
+    [
+      "Sourav Ganguly",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "57",
+      "1,349",
+      "10"
+    ],
+    [
+      "Stuart Binny",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "91",
+      "915",
+      "23"
+    ],
+    [
+      "Suryakumar Yadav",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 2",
+      "282",
+      "7,801",
+      "2"
+    ],
+    [
+      "T Natarajan",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "77",
+      "4",
+      "80"
+    ],
+    [
+      "Tilak Varma",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "136",
+      "3,752",
+      "5"
+    ],
+    [
+      "Tim David",
+      "Batter",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 2",
+      "127",
+      "2,828",
+      "5"
+    ],
+    [
+      "Tim Southee",
+      "Bowler",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "177",
+      "423",
+      "211"
+    ],
+    [
+      "Travis Head",
+      "Batter",
+      "AUS ✈",
+      "₹1.5 Cr",
+      "Set 1",
+      "102",
+      "2,891",
+      "4"
+    ],
+    [
+      "Trent Boult",
+      "Bowler",
+      "NZ ✈",
+      "₹1.5 Cr",
+      "FA1",
+      "183",
+      "148",
+      "223"
+    ],
+    [
+      "Umesh Yadav",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "156",
+      "230",
+      "156"
+    ],
+    [
+      "Umran Malik",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "34",
+      "28",
+      "40"
+    ],
+    [
+      "Vaibhav Arora",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "42",
+      "10",
+      "47"
+    ],
+    [
+      "Varun Chakaravarthy",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "140",
+      "39",
+      "186"
+    ],
+    [
+      "Venkatesh Iyer",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "72",
+      "1,810",
+      "8"
+    ],
+    [
+      "Vijay Shankar",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "80",
+      "1,334",
+      "14"
+    ],
+    [
+      "Vinay Kumar",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "113",
+      "312",
+      "115"
+    ],
+    [
+      "Virender Sehwag",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "121",
+      "3,114",
+      "6"
+    ],
+    [
+      "Wanindu Hasaranga",
+      "All-rounder",
+      "SL ✈",
+      "₹1.5 Cr",
+      "AL1",
+      "130",
+      "830",
+      "201"
+    ],
+    [
+      "Washington Sundar",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "139",
+      "1,174",
+      "95"
+    ],
+    [
+      "Wriddhiman Saha",
+      "Wicket-keeper",
+      "IND",
+      "₹1.5 Cr",
+      "WK1",
+      "156",
+      "2,934",
+      "0"
+    ],
+    [
+      "Yash Dayal",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "43",
+      "4",
+      "41"
+    ],
+    [
+      "Yashasvi Jaiswal",
+      "Batter",
+      "IND",
+      "₹1.5 Cr",
+      "Set 1",
+      "102",
+      "3,244",
+      "0"
+    ],
+    [
+      "Yusuf Pathan",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "184",
+      "3,458",
+      "55"
+    ],
+    [
+      "Yuvraj Singh",
+      "All-rounder",
+      "IND",
+      "₹1.5 Cr",
+      "AL1",
+      "182",
+      "3,886",
+      "61"
+    ],
+    [
+      "Yuzvendra Chahal",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "264",
+      "43",
+      "329"
+    ],
+    [
+      "Zaheer Khan",
+      "Bowler",
+      "IND",
+      "₹1.5 Cr",
+      "FA1",
+      "114",
+      "130",
+      "118"
+    ]
+  ]
+]

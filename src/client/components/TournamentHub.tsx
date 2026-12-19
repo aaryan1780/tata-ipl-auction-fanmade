@@ -2,10 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   Crown,
-  FastForward,
   Flame,
   Play,
-  SkipForward,
   Trophy,
 } from 'lucide-react';
 import { FRANCHISE_MAP } from '@shared/constants';
@@ -21,6 +19,7 @@ import type {
   Venue,
 } from '@shared/types';
 import { TeamBadge } from './TeamBadge';
+import { PlayoffBracket } from './PlayoffBracket';
 
 interface TournamentHubProps {
   tournament: TournamentState;
@@ -28,8 +27,7 @@ interface TournamentHubProps {
   venues: readonly Venue[];
   playerMap: ReadonlyMap<string, Player>;
   onSimulateMatch: (fixtureId: string) => void;
-  onSimulateRound: () => void;
-  onSimulateSeason: () => void;
+  onSimulateLeague: () => void;
   onWatchMatch: (fixture: TournamentFixture) => void;
   onStartNewTournament: () => void;
 }
@@ -39,8 +37,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
   userFranchise,
   venues,
   onSimulateMatch,
-  onSimulateRound,
-  onSimulateSeason,
+  onSimulateLeague,
   onWatchMatch,
   onStartNewTournament,
 }) => {
@@ -56,6 +53,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
   const totalCount = tournament.fixtures.length;
   const leagueFixtures = tournament.fixtures.filter((f) => f.stage === 'league');
   const playoffFixtures = tournament.fixtures.filter((f) => f.stage !== 'league');
+  const leagueComplete = leagueFixtures.length > 0 && leagueFixtures.every(f => f.status === 'completed');
 
   const filteredLeague = leagueFixtures.filter(
     (f) => teamFilter === 'ALL' || f.homeTeam === teamFilter || f.awayTeam === teamFilter
@@ -88,26 +86,16 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {!tournament.champion ? (
-              <>
+            {!leagueComplete ? (
                 <button
                   type="button"
-                  onClick={onSimulateRound}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/25"
+                  onClick={onSimulateLeague}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
                 >
-                  <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
-                  Sim Next Round
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  Simulate League Stage
                 </button>
-                <button
-                  type="button"
-                  onClick={onSimulateSeason}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105"
-                >
-                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-                  Simulate Full Season
-                </button>
-              </>
-            ) : (
+            ) : tournament.champion ? (
               <button
                 type="button"
                 onClick={onStartNewTournament}
@@ -115,7 +103,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
               >
                 Start New Season
               </button>
-            )}
+            ) : <button type="button" onClick={() => setTab('playoffs')} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Playoff Matches</button>}
           </div>
         </div>
 
@@ -143,12 +131,14 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
         )}
       </div>
 
+      {leagueComplete && <PlayoffBracket fixtures={playoffFixtures} onSimulate={onSimulateMatch} onWatch={onWatchMatch} />}
+
       {/* Navigation Tabs */}
       <div className="mt-4 flex flex-wrap gap-2">
         {[
           { id: 'standings' as const, label: 'Points Table & Awards' },
-          { id: 'fixtures' as const, label: `League Fixtures (${leagueFixtures.length})` },
-          { id: 'playoffs' as const, label: 'Playoffs Bracket' },
+          { id: 'fixtures' as const, label: `League Matches (${leagueFixtures.length})` },
+          ...(leagueComplete ? [{ id: 'playoffs' as const, label: 'Playoff Matches' }] : []),
           { id: 'leaders' as const, label: 'Orange & Purple Cap Leaders' },
         ].map((item) => (
           <button

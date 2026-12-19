@@ -124,6 +124,12 @@ export const FRANCHISE_MAP: Record<FranchiseCode, Franchise> = Object.fromEntrie
   FRANCHISES.map((f) => [f.code, f])
 ) as Record<FranchiseCode, Franchise>;
 
+export const AUCTION_POOL_SIZE: Record<AuctionMode, number> = {
+  mega: 254,
+  sprint5: 60,
+  legends: 150,
+};
+
 export interface ModeRules {
   mode: AuctionMode;
   label: string;
@@ -233,8 +239,10 @@ export const AUCTION_SET_ORDER: AuctionSetCategory[] = [
 
 export const DEFAULT_SETTINGS: UserSettings = {
   soundEnabled: true,
+  announcerEnabled: false,
+  announcerVoiceURI: '',
   animationsEnabled: true,
-  defaultTimerSeconds: 12,
+  defaultTimerSeconds: 10,
   seasonRuleYear: 2025,
   autoSaveEnabled: true,
 };

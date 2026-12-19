@@ -2,7 +2,18 @@
 
 ## Overview
 
-CricPremier Auction & Tournament Simulator separates **historical player statistics** from **derived gameplay ratings** so that simulations remain transparent, auditable, and updatable without rewriting the match engine.
+## Public auction list
+
+The modern and legends auction pools use the public factual fields published at
+[MegaAuction’s player list](https://megaauction.in/player-list), including names,
+roles, countries, base prices, sets and the listed match, run and wicket totals.
+The source describes modern totals as league careers or selected recent T20
+records and legends totals as combined T20 records. These totals appear separately
+from the detailed Cricsheet profiles, whose coverage can differ. The list does
+not provide ball-by-ball splits or a reuse license. New profiles have estimated
+gameplay ratings and unknown details remain unavailable.
+
+VITBPL Auction separates **historical player statistics** from **derived gameplay ratings** so that simulations remain transparent, auditable, and updatable without rewriting the match engine.
 
 ## Verified Cricsheet Ball-by-Ball Dataset Imported
 
@@ -10,9 +21,10 @@ CricPremier Auction & Tournament Simulator separates **historical player statist
 - **License**: [Creative Commons Attribution 3.0 Unported (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
 - **Attribution Notice**:
   > Data sourced from Cricsheet (www.cricsheet.org), licensed under CC BY 3.0.
-- **Coverage**: **1,175 IPL match JSON files** (2008–early 2026, including IPL 2023, 2024, 2025, and the 6 opening IPL 2026 matches published up to April 2026).
-- **Verified Profiles Populated**: **345 / 525** profiles (212 Modern IPL + 133 All-Time Legends).
-- **Remaining Gaps**: **180** profiles (uncapped domestic prospects, overseas reserves without IPL appearances in the imported archive, or classic pre-IPL legends such as Viv Richards, Wasim Akram, and Curtly Ambrose) remain explicitly marked `Missing` for historical numbers and `(EST)` for derived gameplay ratings rather than fabricated.
+- **Coverage**: 1,175 IPL match files, 320 international T20 files and 695 Syed Mushtaq Ali Trophy files from the public mirror.
+- **Profiles**: 449 IPL profiles, 2 international T20 fallback profiles and 17 domestic T20 fallback profiles.
+- **Remaining gaps**: 57 profiles have no matched records in these archives. Their gameplay ratings remain estimates. Historical statistics are left unavailable when no records are matched.
+- **Player matching**: [Cricsheet People Register](https://cricsheet.org/register/) identifiers and curated name variants are used to connect profiles to match records.
 
 ## Cricsheet Ball-by-Ball Data Import
 
@@ -30,7 +42,7 @@ This project includes a built-in **Cricsheet JSON Importer** (`scripts/import-cr
 
 ## Original Branding
 
-All franchise icons in `src/client/components/TeamBadge.tsx`, UI themes, and game branding ("CricPremier") are original works created for this simulator. No official third-party trademarked logos or proprietary player photographs are bundled; players are represented with styled initials badges and team colorways.
+The VITBPL Auction interface is independent of the IPL. Franchise logos are provided for identification and belong to their respective owners. Player portraits and their attribution are documented below.
 # Franchise logos
 
 Franchise logo images in `public/team-logos/` were sourced from the IPL image
@@ -38,4 +50,21 @@ collection at https://documents.iplt20.com/ipl/ . Logos belong to their respecti
 franchise owners and are used for identification in this fan-made simulator.
 The game is independent and is not endorsed by the IPL or its franchises.
 Review trademark and image permissions before public or commercial distribution.
+
+# Player portraits
+
+Portrait credits are recorded in `public/player-portraits/credits.json` and linked
+in player details. Sources include Wikimedia Commons, ESPNcricinfo, IPL profiles
+and other cricket publications. Wikimedia entries include their individual
+licenses. Other entries retain source rights and may require permission before
+public or commercial distribution. Players without a photo use a labeled
+illustration. Review each source page for its terms.
+
+Import scripts live in `scripts/import-player-portraits.py`,
+`scripts/import-squad-portraits.py`, `scripts/import-ipl-profile-portraits.py` and
+`scripts/import-searched-portraits.py`. The last script requires Pillow.
+
+Run `npx tsx scripts/link-player-portraits.ts` after importing portraits to link
+credited images to matching players in the modern and legends auction pools.
+The public MegaAuction player list did not expose player portraits during review.
 

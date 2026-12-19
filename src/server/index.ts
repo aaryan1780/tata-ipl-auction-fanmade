@@ -5,7 +5,8 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { Server as SocketIOServer } from 'socket.io';
 import { importCricsheetMatchesIntoPlayers, type CricsheetMatchJSON } from '../shared/playerDb.js';
-import type { AuctionMode, FranchiseCode, Player, Venue } from '../shared/types.js';
+import type { BotDifficulty, AuctionMode, FranchiseCode, Player, Venue } from '../shared/types.js';
+import { buildReferencePool } from '../shared/referencePlayers.js';
 import { RoomManager } from './roomManager.js';
 import { RoomStore } from './roomStore.js';
 
@@ -17,7 +18,10 @@ export function loadServerData(rootDir: string = process.cwd()) {
   const modern: Player[] = JSON.parse(fs.readFileSync(modernPath, 'utf-8'));
   const legends: Player[] = JSON.parse(fs.readFileSync(legendsPath, 'utf-8'));
   const venues: Venue[] = JSON.parse(fs.readFileSync(venuesPath, 'utf-8'));
-  return { modern, legends, allPlayers: [...modern, ...legends], venues };
+  const reference = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'reference-player-list.json'), 'utf-8')) as string[][][];
+  const modernPool = buildReferencePool(reference[0], modern, 'modern');
+  const legendsPool = buildReferencePool(reference[1], legends, 'legends');
+  return { modern: modernPool, legends: legendsPool, allPlayers: [...modernPool, ...legendsPool], legacyPlayers: [...modern, ...legends], venues };
 }
 
 export function createAppServer(options?: {
@@ -26,26 +30,33 @@ export function createAppServer(options?: {
   autoStartLoop?: boolean;
 }) {
   const app = express();
-  app.use(cors());
+  const allowedOrigins = (process.env.CLIENT_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const corsOrigin: string | string[] = allowedOrigins.length ? allowedOrigins : '*';
+  app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '15mb' }));
 
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: '*',
+      origin: corsOrigin,
       methods: ['GET', 'POST'],
     },
   });
 
   const data = loadServerData();
-  const store = new RoomStore(options?.roomsDir);
+  const store = new RoomStore(options?.roomsDir ?? process.env.ROOMS_DIR);
   const roomManager = new RoomManager({
     store,
     players: data.allPlayers,
+    legacyPlayers: data.legacyPlayers,
     autoStartLoop: options?.autoStartLoop ?? true,
     onRoomUpdate: (room) => {
       io.to(room.roomCode).emit('room:state', room);
     },
+    onRoomClosed: (roomCode) => io.to(roomCode).emit('room:closed', { roomCode }),
   });
 
   // REST API endpoints
@@ -111,6 +122,24 @@ export function createAppServer(options?: {
     let boundRoomCode: string | null = null;
     let boundClientId: string | null = null;
 
+    socket.on('room:delete', (
+      payload: { roomCode: string; clientId: string },
+      ack?: (res: unknown) => void
+    ) => {
+      ack?.(roomManager.deleteRoom(payload.roomCode, payload.clientId));
+    });
+
+    socket.on('room:kick', (payload: { roomCode: string; clientId: string; targetClientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.kickParticipant(payload.roomCode, payload.clientId, payload.targetClientId));
+    });
+    socket.on('room:setFranchises', (payload: { roomCode: string; clientId: string; codes: FranchiseCode[] }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.setFranchises(payload.roomCode, payload.clientId, payload.codes));
+    });
+
+    socket.on('room:removeBot', (payload: { roomCode: string; clientId: string; franchise: FranchiseCode }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.removeBot(payload.roomCode, payload.clientId, payload.franchise));
+    });
+
     socket.on(
       'room:create',
       (
@@ -175,6 +204,7 @@ export function createAppServer(options?: {
           clientId: string;
           mode?: AuctionMode;
           timerSeconds?: number;
+          botDifficulty?: BotDifficulty;
         },
         ack?: (res: unknown) => void
       ) => {
@@ -182,6 +212,7 @@ export function createAppServer(options?: {
           roomManager.updateConfig(payload.roomCode, payload.clientId, {
             mode: payload.mode,
             timerSeconds: payload.timerSeconds,
+            botDifficulty: payload.botDifficulty,
           })
         );
       }
@@ -298,7 +329,7 @@ const isDirectRun =
 if (isDirectRun) {
   const port = Number(process.env.PORT ?? 3001);
   const { httpServer } = createAppServer({ port });
-  httpServer.listen(port, () => {
-    console.log(`CricPremier Multiplayer & API Server listening on http://localhost:${port}`);
+  httpServer.listen(port, '0.0.0.0', () => {
+    console.log(`VITBPL Auction server listening on http://localhost:${port}`);
   });
 }

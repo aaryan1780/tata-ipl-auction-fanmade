@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import modernPlayersJson from '../../data/players-2023-2025.json';
 import legendsPlayersJson from '../../data/legends.json';
+import referencePlayerList from '../../data/reference-player-list.json';
+import { buildReferencePool } from '@shared/referencePlayers';
 import venuesJson from '../../data/venues.json';
 import {
   advanceToNextLot,
   createAuctionState,
+  getOverseasCount,
   finishAuctionAndEnsureLegalSquads,
   markTeamPassed,
   placeBid,
@@ -12,12 +15,10 @@ import {
   tickAuctionCountdown,
 } from '@shared/auctionEngine';
 import {
-  fastForwardCurrentLot,
   pickAIRecallCandidate,
   pickNextAIBidder,
-  simulateFullAuction,
 } from '@shared/aiManager';
-import { DEFAULT_SETTINGS, FRANCHISES } from '@shared/constants';
+import { AUCTION_MODE_RULES, DEFAULT_SETTINGS, FRANCHISES } from '@shared/constants';
 import { findVenueById } from '@shared/playerDb';
 import { SeededRNG } from '@shared/rng';
 import {
@@ -34,8 +35,7 @@ import { createMatchState } from '@shared/matchEngine';
 import {
   createTournamentState,
   recordCompletedMatchInTournament,
-  simulateEntireTournament,
-  simulateNextRound,
+  simulateLeagueStage,
   simulateSingleFixture,
 } from '@shared/tournamentEngine';
 import type {
@@ -64,14 +64,16 @@ import { PlayerDatabaseView } from './components/PlayerDatabaseView';
 import { PlayerDetailModal } from './components/PlayerDetailModal';
 import { SettingsView } from './components/SettingsView';
 import { SquadManager } from './components/SquadManager';
+import { PostAuctionRoomControls } from './components/PostAuctionRoomControls';
 import { TeamSquadsModal } from './components/TeamSquadsModal';
 import { TournamentHub } from './components/TournamentHub';
 import { useAudioCue } from './hooks/useAudioCue';
+import { useAuctionAnnouncer } from './hooks/useAuctionAnnouncer';
 import { useSocketRoom } from './hooks/useSocketRoom';
 
 const initialPlayers: Player[] = [
-  ...(modernPlayersJson as Player[]),
-  ...(legendsPlayersJson as Player[]),
+  ...buildReferencePool(referencePlayerList[0], modernPlayersJson as Player[], 'modern'),
+  ...buildReferencePool(referencePlayerList[1], legendsPlayersJson as Player[], 'legends'),
 ];
 const venues: Venue[] = venuesJson as Venue[];
 
@@ -94,7 +96,7 @@ function buildAllAutoSquads(
 export const App: React.FC = () => {
   const [players, setPlayers] = useState<Player[]>(initialPlayers);
   const playerMap = useMemo(
-    () => new Map(players.map((p) => [p.id, p])),
+    () => new Map([...modernPlayersJson as Player[], ...legendsPlayersJson as Player[], ...players].map((p) => [p.id, p])),
     [players]
   );
 
@@ -104,12 +106,23 @@ export const App: React.FC = () => {
   );
 
   const [view, setView] = useState<AppView>('menu');
+  useEffect(() => { window.scrollTo({ top: 0, left: 0 }); }, [view]);
   const [managerName, setManagerName] = useState<string>(
     () => savedGame?.managerName ?? 'Team Director'
   );
   const [userFranchise, setUserFranchise] = useState<FranchiseCode>(
     () => savedGame?.userFranchise ?? 'MI'
   );
+  const [homeFranchise, setHomeFranchise] = useState<FranchiseCode>(() => {
+    try {
+      const saved = window.localStorage.getItem('vitbpl_home_franchise');
+      return FRANCHISES.find(f => f.code === saved)?.code ?? savedGame?.userFranchise ?? 'MI';
+    } catch { return savedGame?.userFranchise ?? 'MI'; }
+  });
+  const selectHomeFranchise = (code: FranchiseCode) => {
+    setHomeFranchise(code);
+    try { window.localStorage.setItem('vitbpl_home_franchise', code); } catch { /* Storage may be unavailable. */ }
+  };
   const [auctionMode, setAuctionMode] = useState<AuctionMode>(
     () => savedGame?.auctionMode ?? 'mega'
   );
@@ -146,13 +159,24 @@ export const App: React.FC = () => {
     timerSeconds: number;
   } | null>(null);
 
-  const { playCue } = useAudioCue(settings.soundEnabled);
+  const { playCue } = useAudioCue(settings.soundEnabled, settings.unsoldSoundEnabled ?? true);
   const soloRngRef = useRef(new SeededRNG(Date.now()));
 
   // Multiplayer Socket.IO hook
   const mp = useSocketRoom();
   const isMultiplayerView = view === 'multiplayer' && Boolean(mp.room);
+  useEffect(() => {
+    if (view === 'multiplayer' && !mp.room) setView('menu');
+  }, [view, mp.room]);
   const activeAuction = isMultiplayerView && mp.room ? mp.room.auctionState : soloAuction;
+  const announcer = useAuctionAnnouncer(
+    view === 'auction' || view === 'multiplayer' ? activeAuction : null,
+    playerMap,
+    Boolean(settings.announcerEnabled),
+    settings.announcerVoiceURI,
+    settings.announcerRate,
+    settings.announcerFinalCall ?? true,
+  );
 
   // Support invite URL ?room=CODE
   useEffect(() => {
@@ -238,7 +262,9 @@ export const App: React.FC = () => {
           if (elapsed >= 2200) {
             const advanced = advanceToNextLot(prev);
             if (advanced.phase === 'completed') {
-              setSquads(buildAllAutoSquads(advanced, playerMap));
+              const finished = finishAuctionAndEnsureLegalSquads(advanced, players, playerMap);
+              setSquads(buildAllAutoSquads(finished, playerMap));
+              return finished;
             }
             return advanced;
           }
@@ -273,15 +299,29 @@ export const App: React.FC = () => {
     }
   }, [mp.room, mp.clientId, view, playerMap]);
 
+  useEffect(() => {
+    if (!mp.room || mp.room.auctionState.phase !== 'completed' || (view !== 'squads' && view !== 'tournament')) return;
+    const remote = mp.room.auctionState;
+    setSoloAuction(prev => {
+      if (!prev) return prev;
+      const teams = { ...prev.teams };
+      for (const f of FRANCHISES) teams[f.code] = { ...teams[f.code], isExcluded: remote.teams[f.code].isExcluded };
+      return { ...prev, teams };
+    });
+    const assigned = mp.room.participants[mp.clientId]?.franchise;
+    if (assigned) setUserFranchise(assigned);
+  }, [mp.room, mp.clientId, view]);
+
   const startSoloAuctionNow = useCallback(
     (mode: AuctionMode, timerSeconds: number) => {
       const seed = Math.floor(Math.random() * 1_000_000) + 1;
+      setUserFranchise(homeFranchise);
       soloRngRef.current = new SeededRNG(seed);
       const state = createAuctionState(
         { mode, timerSeconds, seed },
         {
-          [userFranchise]: {
-            franchise: userFranchise,
+          [homeFranchise]: {
+            franchise: homeFranchise,
             managerName: managerName.trim() || 'Team Director',
             isAI: false,
             isConnected: true,
@@ -300,7 +340,7 @@ export const App: React.FC = () => {
       setSetupModal(null);
       setView('auction');
     },
-    [userFranchise, managerName, players]
+    [homeFranchise, managerName, players]
   );
 
   const handleRequestStartSolo = (mode: AuctionMode, timerSeconds: number) => {
@@ -349,30 +389,15 @@ export const App: React.FC = () => {
     setSoloAuction(markTeamPassed(soloAuction, userFranchise));
   };
 
-  const handleSoloFastForwardLot = () => {
-    if (!soloAuction || !soloAuction.currentPlayerId) return;
-    const player = playerMap.get(soloAuction.currentPlayerId);
-    if (!player) return;
-    const next = fastForwardCurrentLot(soloAuction, player, playerMap, soloRngRef.current);
-    playCue(next.phase === 'sold_reveal' ? 'sold' : 'unsold');
-    setSoloAuction(next);
-  };
-
-  const handleSoloSkipAuction = () => {
-    if (!soloAuction) return;
-    const finished = simulateFullAuction(soloAuction, players, playerMap, soloRngRef.current);
-    setSoloAuction(finished);
-    setSquads(buildAllAutoSquads(finished, playerMap));
-    playCue('sold');
-  };
 
   const handleSoloAdvanceLot = () => {
     if (!soloAuction) return;
     const next = advanceToNextLot(soloAuction);
     if (next.phase === 'completed') {
-      setSquads(buildAllAutoSquads(next, playerMap));
-    }
-    setSoloAuction(next);
+      const finished = finishAuctionAndEnsureLegalSquads(next, players, playerMap);
+      setSquads(buildAllAutoSquads(finished, playerMap));
+      setSoloAuction(finished);
+    } else setSoloAuction(next);
   };
 
   const handleSoloRecall = (playerId: string) => {
@@ -398,6 +423,24 @@ export const App: React.FC = () => {
       }
     }
     setView('squads');
+  };
+
+  const handleSignFreeAgent = (playerId: string): string => {
+    if (!soloAuction || !soloAuction.unsoldIds.includes(playerId)) return 'Player is unavailable.';
+    const player = playerMap.get(playerId);
+    const team = soloAuction.teams[userFranchise];
+    const rules = AUCTION_MODE_RULES[soloAuction.config.mode];
+    if (!player || team.roster.length >= rules.maxSquad ||
+      (player.isOverseas && getOverseasCount(team, playerMap) >= rules.maxOverseasSquad) ||
+      team.purseLakhs < player.basePriceLakhs) return 'Squad, overseas or purse limit reached.';
+    const roster = [...team.roster, { playerId, purchasePriceLakhs: player.basePriceLakhs,
+      acquiredVia: 'recall' as const, setCategory: player.auctionSet }];
+    setSoloAuction({ ...soloAuction, teams: { ...soloAuction.teams, [userFranchise]: {
+      ...team, roster, purseLakhs: team.purseLakhs - player.basePriceLakhs } },
+      unsoldIds: soloAuction.unsoldIds.filter(id => id !== playerId),
+      soldPlayerIds: [...soloAuction.soldPlayerIds, playerId] });
+    setSquads(prev => ({ ...prev, [userFranchise]: autoBuildSquadLineup(userFranchise, roster, playerMap, soloAuction.config.mode) }));
+    return `${player.name} signed.`;
   };
 
   const handleProposeTrade = (
@@ -436,7 +479,7 @@ export const App: React.FC = () => {
   };
 
   const handleLaunchTournament = () => {
-    if (!soloAuction) return;
+    if (!soloAuction || FRANCHISES.filter(f => !soloAuction.teams[f.code].isExcluded).length < 4) return;
     // Ensure all AI franchises have valid auto-built lineups
     const ensuredSquads = { ...squads };
     for (const f of FRANCHISES) {
@@ -454,6 +497,7 @@ export const App: React.FC = () => {
     const newT = createTournamentState({
       id: `season_${Date.now()}`,
       mode: soloAuction.config.mode,
+      franchises: FRANCHISES.filter(f => !soloAuction.teams[f.code].isExcluded).map(f => f.code),
       seasonYear: settings.seasonRuleYear,
       seed: Math.floor(Math.random() * 1_000_000) + 1,
     });
@@ -542,8 +586,9 @@ export const App: React.FC = () => {
     : venues[0];
 
   return (
-    <div className="min-h-dvh bg-[#0b0e13] text-slate-100">
-      <Navbar
+    <div className="app-shell min-h-dvh bg-[#0b0e13] text-slate-100" data-view={view}>
+      {!((view === 'auction' || view === 'multiplayer') && activeAuction && activeAuction.phase !== 'lobby') && <Navbar
+        onPlay={mode => { if (mode) setAuctionMode(mode); setView('menu'); setSetupModal('create_room'); }}
         currentView={view}
         onNavigate={(nextView) => {
           if (nextView === 'tournament' && !tournament && soloAuction?.phase === 'completed') {
@@ -553,22 +598,24 @@ export const App: React.FC = () => {
           }
         }}
         managerName={managerName}
-        userFranchise={userFranchise}
+        homeFranchise={homeFranchise}
+        onSelectHomeFranchise={selectHomeFranchise}
         auctionMode={activeAuction?.config.mode ?? 'mega'}
         hasAuction={Boolean(soloAuction)}
         hasTournament={Boolean(tournament)}
         isMultiplayer={Boolean(mp.room)}
         mpConnected={mp.connected}
         roomCode={mp.room?.roomCode}
-      />
+      />}
 
       <main id="content">
         {view === 'menu' && (
+          <>
+          {mp.error && <div className="room-notice" role="alert">{mp.error} <button type="button" onClick={() => mp.setError(null)}>Dismiss</button></div>}
           <MainMenu
+            onSelectMode={setAuctionMode}
             managerName={managerName}
             onManagerNameChange={setManagerName}
-            userFranchise={userFranchise}
-            onSelectFranchise={setUserFranchise}
             savedGame={savedGame}
             onCreateAuction={() => {
               mp.setError(null);
@@ -595,10 +642,31 @@ export const App: React.FC = () => {
             onOpenHowToPlay={() => setView('howtoplay')}
             onOpenSettings={() => setView('settings')}
           />
+          </>
         )}
 
         {(view === 'auction' || view === 'multiplayer') && activeAuction && (
           <LiveAuction
+            settings={settings}
+            onSettings={setSettings}
+            onTimer={seconds => {
+              if (isMultiplayerView) void mp.updateConfig({ timerSeconds: seconds });
+              else setSoloAuction(prev => prev ? { ...prev, config: { ...prev.config, timerSeconds: seconds } } : prev);
+            }}
+            onEnd={() => {
+              if (isMultiplayerView) void mp.completeAuction();
+              else handleSoloFinishRecalls();
+            }}
+            onDeleteRoom={isMultiplayerView && mp.room ? () => {
+              if (window.confirm('Close this auction room for everyone? Its record will be archived.')) {
+                void mp.deleteRoom(mp.room!.roomCode);
+              }
+            } : undefined}
+            announcerEnabled={Boolean(settings.announcerEnabled)}
+            onToggleAnnouncer={() => {
+              setSettings(s => ({ ...s, announcerEnabled: !s.announcerEnabled }));
+              if (!settings.announcerEnabled) announcer.preview();
+            }}
             auctionState={activeAuction}
             userFranchise={userFranchise}
             playerMap={playerMap}
@@ -626,8 +694,6 @@ export const App: React.FC = () => {
                   prev ? { ...prev, isPaused: !prev.isPaused } : prev
                 );
             }}
-            onFastForwardLot={!isMultiplayerView ? handleSoloFastForwardLot : undefined}
-            onSkipToComplete={!isMultiplayerView ? handleSoloSkipAuction : undefined}
             onAdvanceLot={() => {
               if (isMultiplayerView) void mp.nextLot();
               else handleSoloAdvanceLot();
@@ -646,16 +712,26 @@ export const App: React.FC = () => {
               setTeamSquadsModalOpen(true);
             }}
             onProceedToSquads={handleProceedToSquads}
+            onSetMpFranchises={codes => void mp.setFranchises(codes)}
             onSelectMpFranchise={(fc) => void mp.selectFranchise(fc)}
             onToggleMpReady={() => void mp.toggleReady()}
             onUpdateMpConfig={(u) => void mp.updateConfig(u)}
             onFillMpAI={() => void mp.fillAI()}
             onStartMpAuction={() => void mp.startAuction()}
             onReplaceDisconnectedAI={(fc) => void mp.replaceWithAI(fc)}
+            onKickParticipant={id => void mp.kickParticipant(id)}
+            onRemoveBot={fc => void mp.removeBot(fc)}
           />
         )}
 
-        {view === 'squads' && soloAuction && (
+        {mp.room?.auctionState.phase === 'completed' && (view === 'squads' || view === 'tournament') &&
+          <PostAuctionRoomControls room={mp.room} clientId={mp.clientId}
+            onKick={id => void mp.kickParticipant(id)} onRemoveBot={code => void mp.removeBot(code)} onSetTeams={codes => void mp.setFranchises(codes)}
+            allowTeamRemoval={view === 'squads'} />}
+        {view === 'squads' && mp.room?.auctionState.phase === 'completed' &&
+          !mp.room.participants[mp.clientId]?.franchise &&
+          <div className="post-room-controls" role="status">You are spectating. A team will be assigned when a bot seat becomes available.</div>}
+        {view === 'squads' && soloAuction && (!mp.room || Boolean(mp.room.participants[mp.clientId]?.franchise)) && (
           <SquadManager
             auctionState={soloAuction}
             userFranchise={userFranchise}
@@ -666,6 +742,7 @@ export const App: React.FC = () => {
               setSquads((prev) => ({ ...prev, [fc]: lineup }))
             }
             onProposeTrade={handleProposeTrade}
+            onSignFreeAgent={handleSignFreeAgent}
             onInspectPlayer={(p) => setInspectPlayer(p)}
             onLaunchTournament={handleLaunchTournament}
           />
@@ -684,16 +761,9 @@ export const App: React.FC = () => {
                   : prev
               )
             }
-            onSimulateRound={() =>
+            onSimulateLeague={() =>
               setTournament((prev) =>
-                prev ? simulateNextRound(prev, squads, venues, playerMap) : prev
-              )
-            }
-            onSimulateSeason={() =>
-              setTournament((prev) =>
-                prev
-                  ? simulateEntireTournament(prev, squads, venues, playerMap)
-                  : prev
+                prev ? simulateLeagueStage(prev, squads, venues, playerMap) : prev
               )
             }
             onWatchMatch={handleWatchFixture}
@@ -749,6 +819,10 @@ export const App: React.FC = () => {
 
       {/* Modals */}
       <AuctionSetupModal
+        clientId={mp.clientId}
+        onDeleteRoom={code => {
+          if (window.confirm('Close this room for everyone? Its record will be archived.')) void mp.deleteRoom(code);
+        }}
         kind={setupModal}
         defaultMode={auctionMode}
         defaultTimer={settings.defaultTimerSeconds}

@@ -346,6 +346,9 @@ export const MatchViewer: React.FC<MatchViewerProps> = ({
                 <div className="font-display text-xl font-extrabold text-white">
                   {match.resultSummary}
                 </div>
+                {match.superOver?.rounds.map((round, index) => <div key={index} className="mt-1 text-xs text-slate-300">
+                  Super Over {index + 1} · {round.first.team} {round.first.runs}/{round.first.wickets} · {round.second.team} {round.second.runs}/{round.second.wickets}
+                </div>)}
                 {match.playerOfTheMatchId && (
                   <div className="text-[11px] text-sky-300">
                     POTM: {playerMap.get(match.playerOfTheMatchId)?.name}

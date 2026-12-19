@@ -1,3 +1,4 @@
+import { isViableBowler } from './squadValidator.js';
 import type {
   AuctionMode,
   AuctionSetCategory,
@@ -11,7 +12,7 @@ import type {
   VenueSplit,
   WindowSummaryStats,
 } from './types.js';
-import { AUCTION_SET_ORDER } from './constants.js';
+import { AUCTION_MODE_RULES, AUCTION_POOL_SIZE, AUCTION_SET_ORDER, FRANCHISES } from './constants.js';
 import { buildDerivedRatings } from './playerRatings.js';
 
 export interface PlayerFilterOptions {
@@ -193,11 +194,56 @@ export function buildAuctionPool(
     AUCTION_SET_ORDER.map((cat, idx) => [cat, idx])
   );
 
-  return [...eligible].sort((a, b) => {
+  const ordered = [...eligible].sort((a, b) => {
     const rankDiff = (setRank.get(a.auctionSet) ?? 99) - (setRank.get(b.auctionSet) ?? 99);
     if (rankDiff !== 0) return rankDiff;
-    return b.derivedRatings.overall - a.derivedRatings.overall;
+    return b.derivedRatings.overall - a.derivedRatings.overall || a.id.localeCompare(b.id);
   });
+  const limit = AUCTION_POOL_SIZE[mode];
+  if (ordered.length <= limit) return ordered;
+  if (mode !== 'sprint5') return ordered.slice(0, limit);
+
+  // Keep a mix of roles in the short auction so all ten clubs can build a side.
+  const quotas: Partial<Record<AuctionSetCategory, number>> = {
+    Marquee: 12, 'Capped Batters': 9, 'Capped All-Rounders': 10,
+    'Capped Wicketkeepers': 9, 'Capped Fast Bowlers': 12, 'Capped Spinners': 8,
+  };
+  const selected = new Set<string>();
+  for (const [set, count] of Object.entries(quotas)) {
+    for (const p of ordered.filter(p => p.auctionSet === set).slice(0, count)) selected.add(p.id);
+  }
+  for (const p of ordered) {
+    if (selected.size >= limit) break;
+    selected.add(p.id);
+  }
+  const overseasLimit = FRANCHISES.length * AUCTION_MODE_RULES[mode].maxOverseasSquad;
+  let overseas = ordered.filter(p => selected.has(p.id) && p.isOverseas).length;
+  for (const p of [...ordered].reverse()) {
+    if (overseas <= overseasLimit) break;
+    if (!p.isOverseas || !selected.has(p.id)) continue;
+    const replacement = ordered.find(candidate => !candidate.isOverseas && !selected.has(candidate.id));
+    if (!replacement) break;
+    selected.delete(p.id);
+    selected.add(replacement.id);
+    overseas--;
+  }
+  // Sprint teams need three bowling options each. Keep enough domestic
+  // options in the pool even if overseas slots are used by batters.
+  const targetDomesticBowlers = FRANCHISES.length * Math.ceil(
+    AUCTION_MODE_RULES[mode].matchOvers / AUCTION_MODE_RULES[mode].maxOversPerBowler
+  );
+  let domesticBowlers = ordered.filter(p => selected.has(p.id) && !p.isOverseas && isViableBowler(p)).length;
+  for (const candidate of ordered) {
+    if (domesticBowlers >= targetDomesticBowlers) break;
+    if (selected.has(candidate.id) || candidate.isOverseas || !isViableBowler(candidate)) continue;
+    const replace = [...ordered].reverse().find(p =>
+      selected.has(p.id) && !isViableBowler(p) && !p.isWicketkeeper);
+    if (!replace) break;
+    selected.delete(replace.id);
+    selected.add(candidate.id);
+    domesticBowlers++;
+  }
+  return ordered.filter(p => selected.has(p.id));
 }
 
 export interface CricsheetMatchJSON {
@@ -268,6 +314,104 @@ function stripSuffix(name: string): string {
 }
 
 const KNOWN_ALIASES: Record<string, string> = {
+  'nithish kumar reddy': 'nitish kumar reddy',
+  'v shankar': 'vijay shankar',
+  'mp yadav': 'mayank yadav',
+  'sh johnson': 'spencer johnson',
+  'n thushara': 'nuwan thushara',
+  's joseph': 'shamar joseph',
+  'n burger': 'nandre burger',
+  'j yadav': 'jayant yadav',
+  'saurav chauhan': 'saurabh chauhan',
+  'v suryavanshi': 'vaibhav suryavanshi',
+  'as roy': 'anukul roy',
+  'sb dubey': 'shubham dubey',
+  'a manohar': 'abhinav manohar',
+  'ms bhandage': 'manoj bhandage',
+  'p dubey': 'praveen dubey',
+  's gopal': 'shreyas gopal',
+  'r goyal': 'raghav goyal',
+  'k kartikeya': 'kumar kartikeya',
+  'm vohra': 'manan vohra',
+  'sn khan': 'sarfaraz khan',
+  'subhransu senapati': 'subhranshu senapati',
+  'rv patel': 'ripal patel',
+  'm ashwin': 'murugan ashwin',
+  's kaul': 'siddarth kaul',
+  'sd lad': 'siddhesh lad',
+  'r dhawan': 'rishi dhawan',
+  'jalaj s saxena': 'jalaj saxena',
+  'rr raje': 'rohan raje',
+  'rk bhui': 'ricky bhui',
+  'liton das': 'litton das',
+  'mv boucher': 'mark boucher',
+  'w jaffer': 'wasim jaffer',
+  'sa asnodkar': 'swapnil asnodkar',
+  'pc valthaty': 'paul valthaty',
+  'ms bisla': 'manvinder bisla',
+  'ss tiwary': 'saurabh tiwary',
+  'am nayar': 'abhishek nayar',
+  'tl suman': 'tirumalasetti suman',
+  'sp goswami': 'shreevats goswami',
+  'sk trivedi': 'siddharth trivedi',
+  'ms gony': 'manpreet gony',
+  'h klaasen': 'heinrich klaasen',
+  'n pooran': 'nicholas pooran',
+  'tm head': 'travis head',
+  's dube': 'shivam dube',
+  'jg bethell': 'jacob bethell',
+  'rd rickelton': 'ryan rickelton',
+  'd ferreira': 'donovan ferreira',
+  'mj henry': 'matt henry',
+  'pvd chameera': 'dushmantha chameera',
+  'c sakariya': 'chetan sakariya',
+  'am ghazanfar': 'allah ghazanfar',
+  'ka maharaj': 'keshav maharaj',
+  'au rashid': 'adil rashid',
+  'vg arora': 'vaibhav arora',
+  'a kamboj': 'anshul kamboj',
+  'sk rasheed': 'shaik rasheed',
+  'mk lomror': 'mahipal lomror',
+  'r minz': 'robin minz',
+  'ks rathore': 'kunal rathore',
+  'mj suthar': 'manav suthar',
+  'ds rathi': 'digvesh rathi',
+  'v nigam': 'vipraj nigam',
+  'v puthur': 'vignesh puthur',
+  'va kulkarni': 'arshin kulkarni',
+  'ra bawa': 'raj angad bawa',
+  'sz mulani': 'shams mulani',
+  'dg nalkande': 'darshan nalkande',
+  'kr sen': 'kuldeep sen',
+  'kl nagarkoti': 'kamlesh nagarkoti',
+  'pvsn raju': 'satyanarayana raju',
+  'kt maphaka': 'kwena maphaka',
+  'dj jacobs': 'beon jacobs',
+  'xc bartlett': 'xavier bartlett',
+  'c connolly': 'cooper connolly',
+  'yv dhull': 'yash dhull',
+  'ph solanki': 'prashant solanki',
+  'kk nair': 'karun nair',
+  'ns naik': 'nikhil naik',
+  'b indrajith': 'baba indrajith',
+  'sp jackson': 'sheldon jackson',
+  'v kaverappa': 'vidwath kaverappa',
+  'pn mankad': 'prerak mankad',
+  'ss prabhudessai': 'suyash prabhudessai',
+  'li meriwala': 'lukman meriwala',
+  'a mhatre': 'ayush mhatre',
+  'mj owen': 'mitch owen',
+  'rj gleeson': 'richard gleeson',
+  'lb williams': 'lizaad williams',
+  'sd hope': 'shai hope',
+  'kr mayers': 'kyle mayers',
+  'oc mccoy': 'obed mccoy',
+  'md shanaka': 'dasun shanaka',
+  'p nissanka': 'pathum nissanka',
+  'fa allen': 'finn allen',
+  'dr sams': 'daniel sams',
+  'rp meredith': 'riley meredith',
+  'sa abbott': 'sean abbott',
   'v kohli': 'virat kohli',
   'rg sharma': 'rohit sharma',
   'jj bumrah': 'jasprit bumrah',
@@ -422,7 +566,7 @@ const KNOWN_ALIASES: Record<string, string> = {
   'p kumar': 'praveen kumar',
   'mm patel': 'munaf patel',
   's sreesanth': 's sreesanth',
-  'l balaji': 'lakshmipathy balaji',
+  'l balaji': 'laxmipathy balaji',
   'r vinay kumar': 'vinay kumar',
   'ds kulkarni': 'dhawal kulkarni',
   'pp ojha': 'pragyan ojha',
@@ -469,7 +613,7 @@ const KNOWN_ALIASES: Record<string, string> = {
   'v sooryavanshi': 'vaibhav suryavanshi',
   'vaibhav sooryavanshi': 'vaibhav suryavanshi',
   'a mishra': 'amit mishra',
-  'm siddharth': 'manimaran siddharth',
+  'm siddharth': 'm siddharth',
   'jm sharma': 'jitesh sharma',
   'ks bharat': 'ks bharat',
   'ak sharma': 'abhishek sharma',
@@ -861,11 +1005,13 @@ export function importCricsheetMatchesIntoPlayers(
   // Build lookup tables for exact, alias, and short-name matching
   const byExact = new Map<string, string>();
   const byAlias = new Map<string, string>();
+  const byId = new Map<string, string>();
   const profileByNormName = new Map<string, Player>();
 
   for (const p of existingPlayers) {
     const clean = stripSuffix(p.name).toLowerCase();
     byExact.set(clean, clean);
+    if (p.cricsheetId) byId.set(p.cricsheetId, clean);
     if (!profileByNormName.has(clean)) {
       profileByNormName.set(clean, p);
     }
@@ -874,7 +1020,6 @@ export function importCricsheetMatchesIntoPlayers(
     byAlias.set(alias, target);
   }
 
-  const lookup = { byExact, byAlias };
   const accMap = new Map<string, PlayerAccumulator>();
   const seasonsSet = new Set<number>();
   let processedMatches = 0;
@@ -893,6 +1038,12 @@ export function importCricsheetMatchesIntoPlayers(
     const isModernWindow = seasonYear >= 2023;
     const venueId = mapVenueToId(match.info?.venue, match.info?.city);
     const registry = match.info?.registry?.people ?? {};
+    const matchAliases = new Map(byAlias);
+    for (const [name, id] of Object.entries(registry)) {
+      const canonical = byId.get(id);
+      if (canonical) matchAliases.set(name.toLowerCase(), canonical);
+    }
+    const lookup = { byExact, byAlias: matchAliases };
 
     // Register participating squads and their teams
     if (match.info?.players) {

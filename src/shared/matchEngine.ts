@@ -172,8 +172,16 @@ export function createMatchState(params: {
   );
 
   const tossWinner = rng.next() < 0.5 ? params.homeTeam : params.awayTeam;
-  // Captains prefer bowling first under dew or on high-scoring chasing grounds
-  const chaseBias = conditions.hasDew ? 0.78 : params.venue.battingFriendly > 1.1 ? 0.65 : 0.45;
+  // The captain's batting or bowling experience influences the toss choice.
+  // Fall back to the vice-captain when the captain is unavailable.
+  const tossLineup = params.lineups[tossWinner];
+  const leader = params.playerMap.get(tossLineup.captainId ?? '') ??
+    params.playerMap.get(tossLineup.viceCaptainId ?? '');
+  const leadershipBias = leader
+    ? Math.max(-0.08, Math.min(0.08, (leader.derivedRatings.bowling - leader.derivedRatings.batting) / 250))
+    : 0;
+  const chaseBias = Math.max(0.1, Math.min(0.9,
+    (conditions.hasDew ? 0.78 : params.venue.battingFriendly > 1.1 ? 0.65 : 0.45) + leadershipBias));
   const tossDecision: 'bat' | 'bowl' = rng.next() < chaseBias ? 'bowl' : 'bat';
 
   const battingFirst =
@@ -246,6 +254,7 @@ export function createMatchState(params: {
     teamXIs,
     impactPools,
     captainIds,
+    viceCaptainIds: { [params.homeTeam]: homeLineup.viceCaptainId, [params.awayTeam]: awayLineup.viceCaptainId },
     keeperIds,
     bowlingPlans,
   };
@@ -540,6 +549,65 @@ export function applyImpactSubstitution(
   };
 }
 
+export function simulateSuperOvers(match: MatchState, players: ReadonlyMap<string, Player>) {
+  const rng = new SeededRNG(match.rngState);
+  const rounds: NonNullable<MatchState['superOver']>['rounds'] = [];
+  const playOver = (team: FranchiseCode, opponent: FranchiseCode, target?: number) => {
+    const leaders = (id: string) => id === match.captainIds[team] ? 2 : id === match.viceCaptainIds?.[team] ? 1 : 0;
+    const batters = match.teamXIs[team].map(id => players.get(id)).filter((p): p is Player => Boolean(p))
+      .sort((a, b) => (b.derivedRatings.deathBat + b.derivedRatings.batting + leaders(b.id)) -
+        (a.derivedRatings.deathBat + a.derivedRatings.batting + leaders(a.id))).slice(0, 3);
+    const bowlers = match.teamXIs[opponent].map(id => players.get(id)).filter((p): p is Player => Boolean(p))
+      .sort((a, b) => Number(isViableBowler(b)) - Number(isViableBowler(a)) ||
+        b.derivedRatings.deathBowl - a.derivedRatings.deathBowl);
+    const bowler = bowlers[0];
+    const result = { team, runs: 0, wickets: 0, balls: 0, deliveries: [] as string[] };
+    let striker = 0;
+    let nonStriker = 1;
+    let freeHit = false;
+    while (result.balls < 6 && result.wickets < Math.max(1, Math.min(2, batters.length - 1)) &&
+      (target === undefined || result.runs < target) && result.deliveries.length < 60) {
+      const batter = batters[striker];
+      const edge = Math.max(-0.3, Math.min(0.3,
+        ((batter?.derivedRatings.deathBat ?? 65) - (bowler?.derivedRatings.deathBowl ?? 65)) / 100));
+      const ball = rng.weightedPick([
+        { item: '0', weight: 0.24 }, { item: '1', weight: 0.30 }, { item: '2', weight: 0.08 },
+        { item: '3', weight: 0.01 }, { item: '4', weight: 0.17 * (1 + edge) },
+        { item: '6', weight: 0.11 * (1 + edge) }, { item: 'W', weight: freeHit ? 0 : 0.07 * (1 - edge) },
+        { item: 'Wd', weight: 0.025 }, { item: 'Nb', weight: 0.008 },
+      ]);
+      result.deliveries.push(ball);
+      if (ball === 'Wd' || ball === 'Nb') {
+        result.runs++;
+        if (ball === 'Nb') freeHit = true;
+        continue;
+      }
+      result.balls++;
+      freeHit = false;
+      if (ball === 'W') {
+        result.wickets++;
+        striker = result.wickets + 1;
+      } else {
+        const runs = Number(ball);
+        result.runs += runs;
+        if (runs % 2) [striker, nonStriker] = [nonStriker, striker];
+      }
+    }
+    return result;
+  };
+  let firstTeam = match.innings2!.battingTeam;
+  let secondTeam = match.innings1.battingTeam;
+  for (;;) {
+    const first = playOver(firstTeam, secondTeam);
+    const second = playOver(secondTeam, firstTeam, first.runs + 1);
+    rounds.push({ first, second });
+    if (first.runs !== second.runs) {
+      return { winner: first.runs > second.runs ? firstTeam : secondTeam, rounds, rngState: rng.getState() };
+    }
+    [firstTeam, secondTeam] = [secondTeam, firstTeam];
+  }
+}
+
 function finalizeCompletedMatch(
   match: MatchState,
   playerMap: ReadonlyMap<string, Player>
@@ -548,6 +616,8 @@ function finalizeCompletedMatch(
   const inn2 = match.innings2!;
   let winner: FranchiseCode | 'TIE' = 'TIE';
   let resultSummary = '';
+  let superOver: MatchState['superOver'];
+  let rngState = match.rngState;
 
   if (inn2.totalRuns > inn1.totalRuns) {
     winner = inn2.battingTeam;
@@ -562,8 +632,11 @@ function finalizeCompletedMatch(
       margin === 1 ? '' : 's'
     }`;
   } else {
-    winner = 'TIE';
-    resultSummary = `Match Tied (${inn1.totalRuns} each)`;
+    const result = simulateSuperOvers(match, playerMap);
+    winner = result.winner;
+    superOver = { winner: result.winner, rounds: result.rounds };
+    rngState = result.rngState;
+    resultSummary = `${FRANCHISE_MAP[winner].shortName} won the Super Over`;
   }
 
   // Compute Player of the Match
@@ -612,6 +685,8 @@ function finalizeCompletedMatch(
     winner,
     resultSummary,
     playerOfTheMatchId: potmId,
+    superOver,
+    rngState,
   };
 }
 

@@ -24,21 +24,24 @@ import type {
  */
 export function generateLeagueFixtures(
   mode: AuctionMode,
-  seed: number
+  seed: number,
+  franchises: readonly FranchiseCode[] = FRANCHISES.map(f => f.code)
 ): Omit<TournamentFixture, 'status'>[] {
   const rng = new SeededRNG(seed);
-  const codes = rng.shuffle(FRANCHISES.map((f) => f.code));
-  const n = codes.length; // 10 teams
+  const codes = rng.shuffle([...new Set(franchises)]);
+  if (codes.length < 2) return [];
+  const arr: (FranchiseCode | null)[] = [...codes];
+  if (arr.length % 2) arr.push(null);
+  const n = arr.length;
 
   // Standard circle method produces 9 distinct rounds of 5 matches each (45 matches)
   const rounds: Array<Array<[FranchiseCode, FranchiseCode]>> = [];
-  const arr = [...codes];
   for (let r = 0; r < n - 1; r++) {
     const pairs: Array<[FranchiseCode, FranchiseCode]> = [];
     for (let i = 0; i < n / 2; i++) {
       const t1 = arr[i];
       const t2 = arr[n - 1 - i];
-      pairs.push((r + i) % 2 === 0 ? [t1, t2] : [t2, t1]);
+      if (t1 && t2) pairs.push((r + i) % 2 === 0 ? [t1, t2] : [t2, t1]);
     }
     rounds.push(pairs);
     // Rotate keeping arr[0] fixed
@@ -49,15 +52,14 @@ export function generateLeagueFixtures(
   // Build selected rounds:
   // Mega/Legends: 9 rounds (45 matches) + 5 reversed rounds (25 matches) = 14 rounds = 70 matches!
   // Sprint 5: 5 rounds (25 matches) -> 5 matches per team
-  const selectedRounds =
-    mode === 'sprint5'
+  const reverse = (pairs: Array<[FranchiseCode, FranchiseCode]>) =>
+    pairs.map(([h, a]): [FranchiseCode, FranchiseCode] => [a, h]);
+  // Odd leagues need a complete rotation so each team receives the same number of games.
+  const selectedRounds = codes.length % 2
+    ? (mode === 'sprint5' ? rounds : [...rounds, ...rounds.map(reverse)])
+    : mode === 'sprint5'
       ? rounds.slice(0, 5)
-      : [
-          ...rounds,
-          ...rounds.slice(0, 5).map((pairs) =>
-            pairs.map(([h, a]): [FranchiseCode, FranchiseCode] => [a, h])
-          ),
-        ];
+      : [...rounds, ...rounds.slice(0, 5).map(reverse)];
 
   const fixtures: Omit<TournamentFixture, 'status'>[] = [];
   let matchNumber = 1;
@@ -80,9 +82,9 @@ export function generateLeagueFixtures(
   return fixtures;
 }
 
-export function createInitialPointsTable(): PointsTableRow[] {
-  return FRANCHISES.map((f) => ({
-    franchise: f.code,
+export function createInitialPointsTable(franchises: readonly FranchiseCode[] = FRANCHISES.map(f => f.code)): PointsTableRow[] {
+  return franchises.map((code) => ({
+    franchise: code,
     played: 0,
     won: 0,
     lost: 0,
@@ -122,8 +124,11 @@ export function createTournamentState(params: {
   mode: AuctionMode;
   seasonYear?: 2023 | 2024 | 2025;
   seed: number;
+  franchises?: readonly FranchiseCode[];
 }): TournamentState {
-  const league = generateLeagueFixtures(params.mode, params.seed).map((f) => ({
+  const franchises = [...new Set(params.franchises ?? FRANCHISES.map(f => f.code))];
+  if (franchises.length < 4) throw new Error('At least four teams are needed for IPL playoffs.');
+  const league = generateLeagueFixtures(params.mode, params.seed, franchises).map((f) => ({
     ...f,
     status: 'pending' as const,
   }));
@@ -181,7 +186,7 @@ export function createTournamentState(params: {
     mode: params.mode,
     seasonYear: params.seasonYear ?? 2025,
     fixtures: [...league, ...playoffs],
-    pointsTable: createInitialPointsTable(),
+    pointsTable: createInitialPointsTable(franchises),
     playerStats: {},
     bestPartnership: null,
     champion: null,
@@ -539,6 +544,20 @@ export function simulateNextRound(
   );
   for (const fx of roundFixtures) {
     state = simulateSingleFixture(state, fx.id, lineups, venues, playerMap);
+  }
+  return state;
+}
+
+/** Finish only the league stage, leaving the qualified playoff bracket for the player. */
+export function simulateLeagueStage(
+  tournament: TournamentState,
+  lineups: Record<FranchiseCode, SquadLineup>,
+  venues: readonly Venue[],
+  playerMap: ReadonlyMap<string, Player>
+): TournamentState {
+  let state = tournament;
+  for (const fixture of tournament.fixtures.filter(f => f.stage === 'league' && f.status !== 'completed')) {
+    state = simulateSingleFixture(state, fixture.id, lineups, venues, playerMap);
   }
   return state;
 }

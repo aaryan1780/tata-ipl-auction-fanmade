@@ -1,3 +1,4 @@
+import { autoBuildSquadLineup, validateSquadLineup } from '../src/shared/squadValidator.js';
 import { describe, expect, it } from 'vitest';
 import modernPlayersJson from '../data/players-2023-2025.json';
 import legendsPlayersJson from '../data/legends.json';
@@ -13,6 +14,16 @@ const allPlayers = [...modernPlayers, ...legendPlayers];
 const playerMap = new Map(allPlayers.map((p) => [p.id, p]));
 
 describe('aiManager', () => {
+  it('changes bot valuations with the selected difficulty', () => {
+    const state = createAuctionState({ mode: 'mega', timerSeconds: 10, seed: 42 }, {}, modernPlayers);
+    const player = modernPlayers.find(p => p.derivedRatings.overall >= 90)!;
+    state.currentPlayerId = player.id;
+    const values = (['easy', 'medium', 'hard', 'legendary'] as const).map(botDifficulty =>
+      computeAIMaxBidLakhs({ ...state, config: { ...state.config, botDifficulty } }, 'MI', player, playerMap, new SeededRNG(99)));
+    expect(values[0]).toBeLessThan(values[1]);
+    expect(new Set(values).size).toBeGreaterThan(2);
+  });
+
   it('differentiates valuations by AI personality', () => {
     const state = createAuctionState(
       { mode: 'mega', timerSeconds: 10, seed: 2025 },
@@ -42,6 +53,8 @@ describe('aiManager', () => {
       expect(team.roster.length).toBeGreaterThanOrEqual(rules.minSquad);
       expect(team.roster.length).toBeLessThanOrEqual(rules.maxSquad);
       expect(getOverseasCount(team, playerMap)).toBeLessThanOrEqual(rules.maxOverseasSquad);
+      const lineup = autoBuildSquadLineup(f.code, team.roster, playerMap, 'mega');
+      expect(validateSquadLineup(lineup, team.roster, playerMap, 'mega').errors).toEqual([]);
     }
   });
 
@@ -55,6 +68,8 @@ describe('aiManager', () => {
     for (const f of FRANCHISES) {
       expect(sprintDone.teams[f.code].roster).toHaveLength(5);
       expect(getOverseasCount(sprintDone.teams[f.code], playerMap)).toBeLessThanOrEqual(2);
+      const lineup = autoBuildSquadLineup(f.code, sprintDone.teams[f.code].roster, playerMap, 'sprint5');
+      expect(validateSquadLineup(lineup, sprintDone.teams[f.code].roster, playerMap, 'sprint5').errors).toEqual([]);
     }
 
     const legInit = createAuctionState(
@@ -66,6 +81,8 @@ describe('aiManager', () => {
     for (const f of FRANCHISES) {
       expect(legDone.teams[f.code].roster).toHaveLength(11);
       expect(getOverseasCount(legDone.teams[f.code], playerMap)).toBeLessThanOrEqual(4);
+      const lineup = autoBuildSquadLineup(f.code, legDone.teams[f.code].roster, playerMap, 'legends');
+      expect(validateSquadLineup(lineup, legDone.teams[f.code].roster, playerMap, 'legends').errors).toEqual([]);
     }
   });
 });

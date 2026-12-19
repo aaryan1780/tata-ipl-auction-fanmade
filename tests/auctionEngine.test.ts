@@ -30,7 +30,7 @@ describe('auctionEngine', () => {
 
   it('deducts winning bid from purse and resets countdown on valid bid', () => {
     let state = createAuctionState(
-      { mode: 'mega', timerSeconds: 15, seed: 42 },
+      { mode: 'mega', timerSeconds: 10, seed: 42 },
       { MI: { franchise: 'MI', managerName: 'User', isAI: false } },
       players
     );
@@ -38,12 +38,12 @@ describe('auctionEngine', () => {
     const initialPurse = state.teams.MI.purseLakhs;
 
     state = tickAuctionCountdown(state, 5, active);
-    expect(state.countdownRemaining).toBe(10);
+    expect(state.countdownRemaining).toBe(5);
 
     const bid1 = placeBid(state, 'MI', active, playerMap, 1000);
     expect(bid1.accepted).toBe(true);
     expect(bid1.state.currentBidLakhs).toBe(active.basePriceLakhs);
-    expect(bid1.state.countdownRemaining).toBe(15); // reset after valid bid
+    expect(bid1.state.countdownRemaining).toBe(10); // reset after valid bid
 
     const resolved = tickAuctionCountdown(bid1.state, 15, active);
     expect(resolved.phase).toBe('sold_reveal');

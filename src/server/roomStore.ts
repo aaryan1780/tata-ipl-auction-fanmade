@@ -23,6 +23,17 @@ export class RoomStore {
     this.upsertHistory(this.toSummary(room));
   }
 
+  archiveRoom(roomCode: string): void {
+    const file = this.roomFile(roomCode);
+    const archive = path.join(this.dirPath, 'archive');
+    fs.mkdirSync(archive, { recursive: true });
+    if (fs.existsSync(file)) {
+      fs.renameSync(file, path.join(archive, `${roomCode}-${Date.now()}.json`));
+    }
+    const history = this.getHistory().filter(room => room.roomCode !== roomCode);
+    fs.writeFileSync(this.historyPath, JSON.stringify(history, null, 2), 'utf-8');
+  }
+
   loadRoom(roomCode: string): MultiplayerRoomState | null {
     const file = this.roomFile(roomCode);
     if (!fs.existsSync(file)) return null;
@@ -77,6 +88,7 @@ export class RoomStore {
     return {
       roomCode: room.roomCode,
       hostName: host?.managerName ?? 'Host',
+      hostClientId: room.hostClientId,
       mode: room.config.mode,
       timerSeconds: room.config.timerSeconds,
       phase: room.auctionState.phase,

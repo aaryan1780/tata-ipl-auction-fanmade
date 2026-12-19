@@ -1,29 +1,17 @@
-import React, { useId } from 'react';
-import {
-  BookOpen,
-  Database,
-  Gavel,
-  Link2,
-  Play,
-  RotateCcw,
-  Settings,
-  Shield,
-  Trophy,
-  Users,
-} from 'lucide-react';
-import { AUCTION_MODE_RULES, FRANCHISES, FRANCHISE_MAP } from '@shared/constants';
-import type { FranchiseCode, SavedGameState } from '@shared/types';
+import React, { useRef, useState } from 'react';
+import { ArrowRight, Radio, Users, Trophy, Gavel, ShieldCheck, Pencil } from 'lucide-react';
+import { AUCTION_MODE_RULES, AUCTION_POOL_SIZE, FRANCHISES } from '@shared/constants';
+import type { AuctionMode, SavedGameState } from '@shared/types';
 import { TeamBadge } from './TeamBadge';
 
 interface MainMenuProps {
   managerName: string;
   onManagerNameChange: (name: string) => void;
-  userFranchise: FranchiseCode;
-  onSelectFranchise: (code: FranchiseCode) => void;
   savedGame: SavedGameState | null;
   onCreateAuction: () => void;
   onJoinAuction: () => void;
   onPlaySolo: () => void;
+  onSelectMode: (mode: AuctionMode) => void;
   onContinueSaved: () => void;
   onResetSave: () => void;
   onOpenDatabase: () => void;
@@ -33,360 +21,139 @@ interface MainMenuProps {
   onOpenSettings: () => void;
 }
 
-export const MainMenu: React.FC<MainMenuProps> = ({
-  managerName,
-  onManagerNameChange,
-  userFranchise,
-  onSelectFranchise,
-  savedGame,
-  onCreateAuction,
-  onJoinAuction,
-  onPlaySolo,
-  onContinueSaved,
-  onResetSave,
-  onOpenDatabase,
-  onOpenSquads,
-  onOpenTournament,
-  onOpenHowToPlay,
-  onOpenSettings,
-}) => {
-  const managerInputId = useId();
-  const activeFranchise = FRANCHISE_MAP[userFranchise];
-  const hasSavedProgress = Boolean(savedGame?.auctionState || savedGame?.tournament);
+const modes: AuctionMode[] = ['mega', 'sprint5', 'legends'];
+const descriptions: Record<AuctionMode, string> = {
+  mega: 'Full mega-auction experience with marquee and uncapped sets.',
+  sprint5: 'A fast five-player auction for a quick mini tournament.',
+  legends: 'Draft an all-time XI from T20 greats.',
+};
 
+export const MainMenu: React.FC<MainMenuProps> = props => {
+  const [mode, setMode] = useState<AuctionMode>('mega');
+  const setupRef = useRef<HTMLElement>(null);
+  const goToSetup = () => setupRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const hasSave = Boolean(props.savedGame?.auctionState || props.savedGame?.tournament);
+  const selectMode = (next: AuctionMode) => { setMode(next); props.onSelectMode(next); };
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
-      {/* Hero Broadcast Banner */}
-      <section
-        aria-label="Franchise Command Center"
-        className="broadcast-card relative overflow-hidden rounded-2xl p-6 sm:p-8"
-        style={{
-          borderColor: `${activeFranchise.primaryColor}66`,
-          background: `radial-gradient(circle at 90% 10%, ${activeFranchise.primaryColor}30, transparent 48%), linear-gradient(155deg, #111c34, #090f1e)`,
-        }}
-      >
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
-              <span>TATA IPL 2023–2025 Calibrated Engine</span>
+    <div className="home-console">
+      <section className="home-landing">
+        <svg className="landing-cricket-art landing-cricket-left" viewBox="0 0 240 180" fill="none" aria-hidden="true">
+          <path d="M-20 151 Q85 100 243 142 M-15 163 Q90 116 248 154 M-12 176 Q95 132 252 166" stroke="currentColor" strokeWidth="1.5"/>
+          <path d="M27 132 L27 37 M21 37 L63 37 M23 32 L63 32 M27 27 L63 27 M35 27 L35 41 M45 27 L45 41 M55 27 L55 41" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M27 48 L18 136 M27 48 L36 130 M21 92 L33 92 M19 112 L35 112" stroke="currentColor" strokeWidth="1.5"/>
+        </svg>
+        <svg className="landing-cricket-art landing-cricket-right" viewBox="0 0 240 180" fill="none" aria-hidden="true">
+          <circle cx="141" cy="86" r="51" stroke="currentColor" strokeWidth="2"/>
+          <path d="M107 48 C151 65 126 107 175 125 M113 43 C157 61 133 103 181 119 M101 55 C143 70 120 112 168 132" stroke="currentColor" strokeWidth="2"/>
+          <path d="M112 56 L120 53 M120 62 L128 58 M126 70 L135 65 M130 79 L139 74 M134 88 L143 83 M137 98 L146 93 M141 107 L150 102 M148 115 L157 110 M157 121 L166 116" stroke="currentColor" strokeWidth="1.5"/>
+          <path d="M61 104 L91 104 M49 116 L91 116 M68 128 L101 128" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+        <p className="home-eyebrow">Free · Multiplayer · No download</p>
+        <h1>Play the live <em>IPL mega auction</em> simulator with friends</h1>
+        <p className="home-landing-copy">Build your dream squad, bid live with friends and simulate a full T20 season. Play right in your browser.</p>
+        <div className="landing-actions">
+          <button className="home-primary" onClick={goToSetup}>Create an auction room <ArrowRight size={16} /></button>
+          <button className="landing-join" onClick={props.onJoinAuction}><Radio size={16} /> Join a room</button>
+        </div>
+        <button className="landing-code" onClick={props.onJoinAuction}>Have a room code? Join with code</button>
+        <div className="landing-facts">
+          <div><Users size={17} /><span><strong>404</strong> Players</span></div>
+          <div><Gavel size={17} /><span><strong>10</strong> Franchises</span></div>
+          <div><Trophy size={17} /><span><strong>3</strong> Auction formats</span></div>
+        </div>
+        <small>Fan-made · Not affiliated with the IPL, BCCI or any franchise</small>
+      </section>
+      <section className="home-intro" ref={setupRef} id="auction-arena">
+        <p className="home-eyebrow">Private room</p>
+        <h1>Start your own auction</h1>
+        <p>Playing as <strong>{props.managerName || 'Team Director'}</strong>. Pick an auction and create a room, or enter a code to join friends.</p>
+      </section>
+      <div className="home-setup">
+        <section className="home-panel">
+          <div className="home-panel-part">
+            <div className="home-section-heading"><h2>Franchises</h2></div>
+            <div className="home-teams home-teams-display" aria-label="Available franchises">
+              {FRANCHISES.map(f => <div key={f.code} className="home-team-display" title={f.name}>
+                <TeamBadge franchise={f.code} size="sm" variant="crest" />
+                <strong>{f.code}</strong>
+              </div>)}
             </div>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              CRICPREMIER <span className="text-amber-400">AUCTION</span> &amp; LEAGUE
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Command the auction table, outsmart rival AI directors or friends in real-time
-              Socket.IO rooms, build your Playing XI with Impact Player tactics, and simulate a full
-              74-match season ball by ball.
-            </p>
-
-            {/* Manager Name & Selected Franchise Summary */}
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor={managerInputId}
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-400"
-                >
-                  Manager Name
-                </label>
-                <input
-                  id={managerInputId}
-                  type="text"
-                  value={managerName}
-                  maxLength={28}
-                  onChange={(e) => onManagerNameChange(e.target.value)}
-                  placeholder="Enter your director name"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm font-medium text-white placeholder:text-slate-500"
-                />
-              </div>
-              <div className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/75 px-4 py-2.5">
-                <TeamBadge franchise={userFranchise} size="md" />
-                <div className="min-w-0">
-                  <div className="truncate font-display text-lg font-bold text-white">
-                    {activeFranchise.name}
-                  </div>
-                  <div className="text-xs text-amber-300/90">
-                    “{activeFranchise.motto}” • {activeFranchise.city}
-                  </div>
+          </div>
+          <div className="home-panel-part">
+            <div className="home-section-heading"><h2>Manager identity</h2></div>
+            <div className="home-manager home-manager-identity">
+              <span className="manager-emblem" aria-hidden="true">
+                <span>{(props.managerName.trim() || 'T')[0].toUpperCase()}</span>
+              </span>
+              <div className="manager-identity-fields">
+                <div className="manager-identity-meta">
+                  <span className="manager-status"><ShieldCheck size={13} /> Guest manager</span>
+                  <span className="manager-edit-hint"><Pencil size={12} /> Editable</span>
                 </div>
+                <label className="home-manager-name">Manager name
+                  <input value={props.managerName} placeholder="Enter your name" maxLength={28}
+                    onChange={e => props.onManagerNameChange(e.target.value)} />
+                </label>
               </div>
             </div>
           </div>
-
-          {/* 10 Franchise Picker */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                Select Your Franchise
-              </h2>
-              <span className="text-[11px] text-slate-400">10 IPL Teams</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-5">
-              {FRANCHISES.map((f) => {
-                const selected = f.code === userFranchise;
-                return (
-                  <button
-                    key={f.code}
-                    type="button"
-                    onClick={() => onSelectFranchise(f.code)}
-                    aria-pressed={selected}
-                    className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center transition ${
-                      selected
-                        ? 'border-amber-400 bg-amber-500/15 shadow-lg shadow-amber-500/10'
-                        : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
-                    }`}
-                  >
-                    <TeamBadge franchise={f.code} size="sm" />
-                    <span className="text-[11px] font-bold text-white">{f.code}</span>
-                  </button>
-                );
+        </section>
+        <section className="home-panel">
+          <div className="home-tabs">
+            <button type="button" aria-current="page">Create room</button>
+            <button type="button" onClick={props.onJoinAuction}>Join room</button>
+            <button type="button" onClick={props.onOpenSquads}>Squads &amp; history</button>
+          </div>
+          <div className="home-panel-part">
+            <h2 className="home-muted-heading">Choose your auction</h2>
+            <div className="home-modes">
+              {modes.map(m => {
+                const r = AUCTION_MODE_RULES[m];
+                return <button type="button" key={m} aria-pressed={mode === m} onClick={() => selectMode(m)}>
+                  <strong>{r.label}</strong><span>{AUCTION_POOL_SIZE[m]} players · ₹{r.purseLakhs / 100} Cr</span>
+                </button>;
               })}
             </div>
+            <div className="home-rules">
+              <strong>{AUCTION_MODE_RULES[mode].label} rules</strong>
+              <p>{AUCTION_MODE_RULES[mode].matchOvers} overs · {AUCTION_MODE_RULES[mode].maxSquad} maximum squad · Max {AUCTION_MODE_RULES[mode].maxOverseasSquad} overseas</p>
+              <button type="button" onClick={props.onOpenHowToPlay}>How it works →</button>
+            </div>
+            <button className="home-primary" type="button" onClick={props.onCreateAuction}>Launch Auction Room →</button>
+            <button className="home-secondary" type="button" onClick={props.onPlaySolo}>Play solo</button>
           </div>
+        </section>
+      </div>
+      <section className="home-formats">
+        <p className="home-eyebrow">Pick your pace</p>
+        <h2>Auctions to choose from</h2>
+        <p>From a full mega draft to a quick sprint. Every format ends in a simulated season.</p>
+        <div className="home-format-grid">
+          {modes.map(m => {
+            const r = AUCTION_MODE_RULES[m];
+            return <article className="home-panel home-format" key={m}>
+              <h3>{r.label}</h3><p>{descriptions[m]}</p>
+              <dl>
+                {[['Players', String(AUCTION_POOL_SIZE[m])], ['Squad', r.minSquad === r.maxSquad ? String(r.maxSquad) : '18–25'], ['Overseas', 'Max ' + r.maxOverseasSquad], ['Purse', '₹' + r.purseLakhs / 100 + ' Cr']].map(([label, value]) =>
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              </dl>
+              <button type="button" className="home-secondary" onClick={() => { selectMode(m); props.onCreateAuction(); }}>Create room</button>
+            </article>;
+          })}
         </div>
       </section>
-
-      {/* Primary 9 Dashboard Tiles */}
-      <section aria-label="Main Menu Actions" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {/* 1. Play Solo */}
-        <button
-          type="button"
-          onClick={onPlaySolo}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-amber-400/60"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-amber-500/20 p-3 text-amber-300">
-              <Gavel className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
-              Offline Ready
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-amber-300">
-              Play Solo
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Challenge 9 distinct AI managers across Mega Auction, Sprint 5, or All-Time Legends.
-            </p>
-          </div>
-        </button>
-
-        {/* 2. Create Auction */}
-        <button
-          type="button"
-          onClick={onCreateAuction}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-sky-400/60"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-sky-500/20 p-3 text-sky-300">
-              <Users className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
-              Socket.IO Live
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-sky-300">
-              Create Auction
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Host a private multiplayer room with invite link, custom timer, and AI seat-fill.
-            </p>
-          </div>
-        </button>
-
-        {/* 3. Join Auction */}
-        <button
-          type="button"
-          onClick={onJoinAuction}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-sky-400/60"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-indigo-500/20 p-3 text-indigo-300">
-              <Link2 className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">
-              Room Code
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-indigo-300">
-              Join Auction
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Enter a 6-character room code or browse active live rooms and persistent history.
-            </p>
-          </div>
-        </button>
-
-        {/* 4. Continue Saved Game */}
-        <div className="broadcast-card flex flex-col justify-between rounded-2xl p-5">
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-emerald-500/20 p-3 text-emerald-300">
-              <Play className="h-6 w-6" aria-hidden="true" />
-            </div>
-            {hasSavedProgress && savedGame ? (
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                {savedGame.userFranchise} • {AUCTION_MODE_RULES[savedGame.auctionMode].label}
-              </span>
-            ) : (
-              <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-400">
-                No Save Found
-              </span>
-            )}
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white">Continue Saved Game</h2>
-            <p className="mt-1 text-xs text-slate-300">
-              {hasSavedProgress && savedGame
-                ? `Resume ${savedGame.managerName}'s career (saved ${new Date(
-                    savedGame.savedAt
-                  ).toLocaleTimeString()}).`
-                : 'Auto-save preserves your auction progress, squads, and season automatically.'}
-            </p>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={!hasSavedProgress}
-                onClick={onContinueSaved}
-                className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
-              >
-                Resume Game
-              </button>
-              {hasSavedProgress && (
-                <button
-                  type="button"
-                  onClick={onResetSave}
-                  title="Reset Saved Game"
-                  aria-label="Reset saved game"
-                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 5. My Squads */}
-        <button
-          type="button"
-          onClick={onOpenSquads}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-amber-400/50"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-purple-500/20 p-3 text-purple-300">
-              <Shield className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              XI &amp; Trades
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-purple-300">
-              My Squads
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Set Playing XI, batting order, captain, Impact Player pool, bowling plans, and trades.
-            </p>
-          </div>
-        </button>
-
-        {/* 6. Tournament Simulator */}
-        <button
-          type="button"
-          onClick={onOpenTournament}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-amber-400/50"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-amber-500/20 p-3 text-amber-300">
-              <Trophy className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              74-Match Season
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-amber-300">
-              Tournament Simulator
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Watch live ball-by-ball matches, track NRR, Orange/Purple Caps, MVP, and Playoffs.
-            </p>
-          </div>
-        </button>
-
-        {/* 7. Player Database */}
-        <button
-          type="button"
-          onClick={onOpenDatabase}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-sky-400/50"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-cyan-500/20 p-3 text-cyan-300">
-              <Database className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              525+ Profiles
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-cyan-300">
-              Player Database
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Explore modern IPL &amp; All-Time Legends pools, filter by role, or import Cricsheet JSON.
-            </p>
-          </div>
-        </button>
-
-        {/* 8. How to Play */}
-        <button
-          type="button"
-          onClick={onOpenHowToPlay}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-slate-500"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-teal-500/20 p-3 text-teal-300">
-              <BookOpen className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              Rules &amp; Guide
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-teal-300">
-              How to Play
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Auction increments, purse reservation, Impact Player rules, Sprint 5 format, and NRR.
-            </p>
-          </div>
-        </button>
-
-        {/* 9. Settings */}
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="broadcast-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-slate-500"
-        >
-          <div className="flex items-start justify-between">
-            <div className="rounded-xl bg-slate-700/50 p-3 text-slate-200">
-              <Settings className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-              Preferences
-            </span>
-          </div>
-          <div className="mt-4">
-            <h2 className="font-display text-2xl font-bold text-white group-hover:text-amber-300">
-              Settings
-            </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              Configure audio cues, animations, default bid timer, IPL season rules, and data reset.
-            </p>
-          </div>
-        </button>
+      <section className="home-links" aria-label="Game tools">
+        <button onClick={props.onOpenDatabase}>Player database</button>
+        <button onClick={props.onOpenSquads}>My squads</button>
+        <button onClick={props.onOpenTournament}>Tournament</button>
+        <button onClick={props.onOpenSettings}>Settings</button>
+        {hasSave && <><button onClick={props.onContinueSaved}>Resume game</button><button onClick={props.onResetSave}>Reset save</button></>}
+      </section>
+      <section className="home-cta">
+        <h2>Ready to build your dream T20 squad?</h2>
+        <p>It runs in the browser on any phone or laptop. Start a room in seconds.</p>
+        <div><button className="home-primary" onClick={props.onCreateAuction}>Start an auction now</button>
+          <button className="home-secondary" onClick={props.onOpenHowToPlay}>Read the rules &amp; guide</button></div>
       </section>
     </div>
   );

@@ -12,6 +12,7 @@ import {
   createTournamentState,
   simulateEntireTournament,
   simulateNextRound,
+  simulateLeagueStage,
 } from '../src/shared/tournamentEngine.js';
 import type { FranchiseCode, Player, SquadLineup, Venue } from '../src/shared/types.js';
 
@@ -20,6 +21,16 @@ const venues = venuesJson as Venue[];
 const playerMap = new Map(players.map((p) => [p.id, p]));
 
 describe('tournamentEngine', () => {
+  it('schedules only selected teams with equal league games for an odd league', () => {
+    const teams = ['MI', 'CSK', 'RCB', 'KKR', 'DC'] as const;
+    const tournament = createTournamentState({ id: 'small', mode: 'mega', seed: 123, franchises: teams });
+    expect(tournament.pointsTable.map(r => r.franchise)).toEqual(teams);
+    const league = tournament.fixtures.filter(f => f.stage === 'league');
+    expect(league).toHaveLength(20);
+    for (const team of teams) expect(league.filter(f => f.homeTeam === team || f.awayTeam === team)).toHaveLength(8);
+    expect(() => createTournamentState({ id: 'tiny', mode: 'mega', seed: 1, franchises: ['MI', 'CSK'] })).toThrow();
+  });
+
   it('generates 70 league matches (14 per team) + 4 IPL playoff fixtures', () => {
     const t = createTournamentState({ id: 't_mega', mode: 'mega', seed: 42 });
     const league = t.fixtures.filter((f) => f.stage === 'league');
@@ -59,7 +70,14 @@ describe('tournamentEngine', () => {
     tournament = simulateNextRound(tournament, lineups, venues, playerMap);
     expect(tournament.fixtures.filter((f) => f.status === 'completed')).toHaveLength(5);
 
-    // Simulate rest of season
+    tournament = simulateLeagueStage(tournament, lineups, venues, playerMap);
+    expect(tournament.fixtures.filter(f => f.stage === 'league').every(f => f.status === 'completed')).toBe(true);
+    const playoffs = tournament.fixtures.filter(f => f.stage !== 'league');
+    expect(playoffs.every(f => f.status === 'pending')).toBe(true);
+    expect(playoffs.find(f => f.stage === 'qualifier1')?.homeTeam).toBe(tournament.pointsTable[0].franchise);
+    expect(playoffs.find(f => f.stage === 'eliminator')?.awayTeam).toBe(tournament.pointsTable[3].franchise);
+
+    // Simulate the remaining playoffs
     tournament = simulateEntireTournament(tournament, lineups, venues, playerMap);
 
     expect(tournament.champion).not.toBeNull();

@@ -1,4 +1,4 @@
-# CricPremier — IPL-Style Auction & Tournament Simulator
+# VITBPL Auction
 
 An original, full-stack, browser-based cricket franchise auction and ball-by-ball tournament simulator inspired by TATA IPL 2023–2025 mechanics. Runs directly in the browser with virtual currency only (no downloads, paid APIs, or real-money features).
 
@@ -55,6 +55,19 @@ npm start
 ```
 
 The Express server serves the compiled client bundle from `dist/client` alongside `/api/*` and Socket.IO on `http://localhost:3001` (or `process.env.PORT`).
+
+## Deployment (Vercel frontend + free multiplayer server)
+
+The Vercel project serves the Vite client as a static site. Multiplayer uses the Express + Socket.IO server as a separate Render web service. The included `render.yaml` uses Render's free plan with temporary local room storage. Active play can continue while the service receives traffic, but rooms and history can disappear when the service spins down, restarts, or redeploys. Render allows 750 free instance hours per workspace per month; a 2–6 hour daily session is within that allowance for one service. After 15 minutes without inbound HTTP or WebSocket messages the service can sleep, and its next start takes about a minute.
+
+1. Push this repository to GitHub and import it into Vercel. `vercel.json` configures the Vite build and client output folder (`dist/client`).
+2. Deploy the backend from the same repository as a Render Blueprint using `render.yaml`. Set `CLIENT_ORIGIN` to the exact Vercel site origin, such as `https://your-project.vercel.app` (no trailing slash). Room state is kept on the service's temporary filesystem while it runs; start a fresh room if a restart clears old rooms.
+3. In Vercel Project Settings → Environment Variables, set `VITE_API_URL` and `VITE_SOCKET_URL` to the backend's HTTPS origin, such as `https://vitbpl-auction-server.onrender.com`. Do not include a trailing slash or `/api` path.
+4. Redeploy the Vercel project after setting the variables. Check the backend's `/api/health` endpoint and then verify room creation and a second browser joining the room.
+
+For local development, leave `VITE_API_URL` and `VITE_SOCKET_URL` unset: the browser continues to use the Vite `/api` and `/socket.io` proxies to `localhost:3001`. `CLIENT_ORIGIN` may remain unset locally, which keeps the development server's permissive CORS behavior.
+
+Vercel currently supports WebSockets in Functions, but this app's auction manager is a long-running in-memory process and persists rooms to local files. Moving that state machine directly into independent Vercel Functions would need a shared datastore and coordinated room ownership; this project therefore keeps the multiplayer server on a persistent web service and uses Vercel for the client.
 
 ## Running Automated Tests
 

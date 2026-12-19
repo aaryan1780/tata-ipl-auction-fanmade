@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import { backendUrl, socketServerUrl } from '../lib/backend';
 import type {
   AuctionMode,
+  BotDifficulty,
   FranchiseCode,
   MultiplayerRoomState,
   MultiplayerRoomSummary,
@@ -29,7 +31,7 @@ export function useSocketRoom() {
 
   const ensureSocket = useCallback(() => {
     if (socketRef.current) return socketRef.current;
-    const sock = io({
+    const sock = io(socketServerUrl, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,
@@ -48,9 +50,22 @@ export function useSocketRoom() {
     sock.on('room:state', (nextRoom: MultiplayerRoomState) => {
       setRoom(nextRoom);
     });
+    sock.on('room:closed', ({ roomCode }: { roomCode: string }) => {
+      setRoom(current => current?.roomCode === roomCode ? null : current);
+      setError('The auction room was closed.');
+    });
     socketRef.current = sock;
     return sock;
   }, []);
+
+  useEffect(() => {
+    if (room && !room.participants[clientId]) {
+      socketRef.current?.disconnect();
+      socketRef.current = null;
+      setRoom(null);
+      setError('The host removed you from this auction.');
+    }
+  }, [room, clientId]);
 
   useEffect(() => {
     return () => {
@@ -61,7 +76,7 @@ export function useSocketRoom() {
 
   const refreshRoomsList = useCallback(async () => {
     try {
-      const res = await fetch('/api/rooms');
+      const res = await fetch(backendUrl('/api/rooms'));
       if (!res.ok) return;
       const data = (await res.json()) as {
         active: MultiplayerRoomSummary[];
@@ -129,13 +144,18 @@ export function useSocketRoom() {
     [clientId, emitWithAck, room]
   );
 
+  const setFranchises = useCallback(async (codes: FranchiseCode[]) => {
+    if (!room) return;
+    return emitWithAck<{ ok: boolean; error?: string }>('room:setFranchises', { roomCode: room.roomCode, clientId, codes });
+  }, [room, clientId, emitWithAck]);
+
   const toggleReady = useCallback(async () => {
     if (!room) return;
     await emitWithAck('room:toggleReady', { roomCode: room.roomCode, clientId });
   }, [clientId, emitWithAck, room]);
 
   const updateConfig = useCallback(
-    async (updates: { mode?: AuctionMode; timerSeconds?: number }) => {
+    async (updates: { mode?: AuctionMode; timerSeconds?: number; botDifficulty?: BotDifficulty }) => {
       if (!room) return;
       await emitWithAck('room:updateConfig', { roomCode: room.roomCode, clientId, ...updates });
     },
@@ -221,6 +241,24 @@ export function useSocketRoom() {
     setConnected(false);
   }, []);
 
+  const deleteRoom = useCallback(async (roomCode: string) => {
+    const result = await emitWithAck<{ ok: boolean; error?: string }>(
+      'room:delete', { roomCode, clientId }
+    );
+    if (result.ok) await refreshRoomsList();
+    return result;
+  }, [clientId, emitWithAck, refreshRoomsList]);
+
+  const kickParticipant = useCallback(async (targetClientId: string) => {
+    if (!room) return;
+    return emitWithAck('room:kick', { roomCode: room.roomCode, clientId, targetClientId });
+  }, [room, clientId, emitWithAck]);
+
+  const removeBot = useCallback(async (franchise: FranchiseCode) => {
+    if (!room) return;
+    return emitWithAck('room:removeBot', { roomCode: room.roomCode, clientId, franchise });
+  }, [room, clientId, emitWithAck]);
+
   return {
     clientId,
     connected,
@@ -233,6 +271,7 @@ export function useSocketRoom() {
     createRoom,
     joinRoom,
     selectFranchise,
+    setFranchises,
     toggleReady,
     updateConfig,
     fillAI,
@@ -246,5 +285,8 @@ export function useSocketRoom() {
     replaceWithAI,
     sendChatMessage,
     leaveRoom,
+    deleteRoom,
+    kickParticipant,
+    removeBot,
   };
 }

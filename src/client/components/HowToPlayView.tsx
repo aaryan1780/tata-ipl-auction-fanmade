@@ -20,7 +20,7 @@ export const HowToPlayView: React.FC<HowToPlayViewProps> = ({ onBack }) => {
       <div className="broadcast-card space-y-6 rounded-2xl p-6 sm:p-8">
         <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
           <BookOpen className="h-7 w-7 text-amber-400" aria-hidden="true" />
-          <h1 className="text-3xl font-extrabold text-white">How to Play CricPremier</h1>
+          <h1 className="text-3xl font-extrabold text-white">How to Play VITBPL Auction</h1>
         </div>
 
         <section>
@@ -49,7 +49,7 @@ export const HowToPlayView: React.FC<HowToPlayViewProps> = ({ onBack }) => {
             <li>• Opening bid starts at the player&apos;s Base Price.</li>
             <li>• Increments are ₹20 Lakh below ₹5 Cr, and ₹25 Lakh from ₹5 Cr onward.</li>
             <li>
-              • Every valid bid resets the countdown timer (3–60s configurable by the host).
+              • Every valid bid resets the countdown timer (3, 5, 7, 10, 15 or 20 seconds, set by the host).
             </li>
             <li>
               • Purse Reserve Guard: The engine automatically reserves enough funds to complete your

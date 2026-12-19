@@ -2,12 +2,12 @@ import { useCallback, useRef } from 'react';
 
 type CueType = 'bid' | 'sold' | 'unsold' | 'boundary' | 'wicket';
 
-export function useAudioCue(enabled: boolean) {
+export function useAudioCue(enabled: boolean, unsoldEnabled = true) {
   const ctxRef = useRef<AudioContext | null>(null);
 
   const playCue = useCallback(
     (type: CueType) => {
-      if (!enabled || typeof window === 'undefined') return;
+      if (!enabled || (type === 'unsold' && !unsoldEnabled) || typeof window === 'undefined') return;
       try {
         const AudioCtx =
           window.AudioContext ||
@@ -74,7 +74,7 @@ export function useAudioCue(enabled: boolean) {
         // Ignore audio restrictions in headless/muted environments
       }
     },
-    [enabled]
+    [enabled, unsoldEnabled]
   );
 
   return { playCue };

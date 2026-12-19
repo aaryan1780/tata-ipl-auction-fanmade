@@ -1,6 +1,8 @@
+import { BidTimerSelect } from './BidTimerSelect';
 import React, { useId } from 'react';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import type { UserSettings } from '@shared/types';
+import { announcementPreview, preferredAnnouncerVoice, speakAnnouncement, useSpeechVoices } from '../hooks/useAuctionAnnouncer';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -17,6 +19,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const timerId = useId();
   const seasonId = useId();
+  const voices = useSpeechVoices();
+  const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
@@ -35,6 +39,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </h1>
 
         <div className="space-y-4 text-sm">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+            <label className="flex items-center justify-between gap-3">
+              <span><strong className="text-white">Auction voice announcer</strong>
+                <span className="block text-xs text-slate-400">Announce players, bids and sold results aloud.</span>
+              </span>
+              <input type="checkbox" disabled={!speechSupported} checked={Boolean(settings.announcerEnabled)}
+                onChange={e => onUpdateSettings({ ...settings, announcerEnabled: e.target.checked })}
+                className="h-5 w-5 accent-orange-400" />
+            </label>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <select aria-label="Announcer voice" disabled={!speechSupported}
+                value={settings.announcerVoiceURI ?? ''}
+                onChange={e => onUpdateSettings({ ...settings, announcerVoiceURI: e.target.value })}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs">
+                <option value="">Prefer female English voice</option>
+                {voices.filter(v => /^en/i.test(v.lang)).map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+              </select>
+              <button type="button" disabled={!speechSupported}
+                onClick={() => speakAnnouncement(announcementPreview(), preferredAnnouncerVoice(voices, settings.announcerVoiceURI))}
+                className="rounded-lg bg-orange-500 px-3 py-2 text-xs font-bold text-black">Preview voice</button>
+            </div>
+            <p className="mt-2 text-xs text-slate-400">
+              {speechSupported ? 'Voice availability depends on your browser and device. Choose a voice and preview it.' : 'Speech is unavailable in this browser.'}
+            </p>
+          </div>
           <label className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4">
             <div>
               <div className="font-semibold text-white">Broadcast Sound Cues</div>
@@ -72,26 +101,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
             <div className="flex items-center justify-between">
               <label htmlFor={timerId} className="font-semibold text-white">
-                Default Bid Timer (3–60 seconds)
+                Default Bid Timer
               </label>
               <span className="font-mono-num font-bold text-sky-300">
                 {settings.defaultTimerSeconds}s
               </span>
             </div>
-            <input
-              id={timerId}
-              type="range"
-              min={3}
-              max={60}
-              value={settings.defaultTimerSeconds}
-              onChange={(e) =>
-                onUpdateSettings({
-                  ...settings,
-                  defaultTimerSeconds: Number(e.target.value),
-                })
-              }
-              className="mt-2 w-full accent-amber-400"
-            />
+            <BidTimerSelect id={timerId} value={settings.defaultTimerSeconds}
+              onChange={seconds => onUpdateSettings({ ...settings, defaultTimerSeconds: seconds })} />
           </div>
 
           <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4">

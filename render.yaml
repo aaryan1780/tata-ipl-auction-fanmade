@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: vitbpl-auction-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: CLIENT_ORIGIN
+        sync: false

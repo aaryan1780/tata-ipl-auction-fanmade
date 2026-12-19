@@ -1,3 +1,5 @@
+import { isBotDifficulty } from '../shared/botDifficulty.js';
+import { normalizeBidTimer } from '../shared/bidTimer.js';
 import {
   advanceToNextLot,
   createAuctionState,
@@ -15,6 +17,7 @@ import { autoBuildSquadLineup } from '../shared/squadValidator.js';
 import type {
   AuctionConfig,
   AuctionMode,
+  BotDifficulty,
   FranchiseCode,
   MultiplayerParticipant,
   MultiplayerRoomState,
@@ -31,19 +34,23 @@ export class RoomManager {
   private readonly playerMap: ReadonlyMap<string, Player>;
   private readonly rng = new SeededRNG(Date.now());
   private readonly onRoomUpdate?: (room: MultiplayerRoomState) => void;
+  private readonly onRoomClosed?: (roomCode: string) => void;
   private intervalHandle: ReturnType<typeof setInterval> | null = null;
   private tickCounter = 0;
 
   constructor(params: {
     store: RoomStore;
     players: readonly Player[];
+    legacyPlayers?: readonly Player[];
     onRoomUpdate?: (room: MultiplayerRoomState) => void;
+    onRoomClosed?: (roomCode: string) => void;
     autoStartLoop?: boolean;
   }) {
     this.store = params.store;
     this.players = params.players;
-    this.playerMap = new Map(params.players.map((p) => [p.id, p]));
+    this.playerMap = new Map([...(params.legacyPlayers ?? []), ...params.players].map((p) => [p.id, p]));
     this.onRoomUpdate = params.onRoomUpdate;
+    this.onRoomClosed = params.onRoomClosed;
 
     // Restore persisted rooms from disk
     for (const room of this.store.loadAllRooms()) {
@@ -93,6 +100,20 @@ export class RoomManager {
     return this.store.getHistory();
   }
 
+  private closeRoom(room: MultiplayerRoomState): void {
+    this.store.archiveRoom(room.roomCode);
+    this.rooms.delete(room.roomCode);
+    this.onRoomClosed?.(room.roomCode);
+  }
+
+  deleteRoom(roomCode: string, hostClientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.hostClientId !== hostClientId) return { ok: false, error: 'Only the host can delete this room.' };
+    this.closeRoom(room);
+    return { ok: true };
+  }
+
   private persistAndEmit(room: MultiplayerRoomState): void {
     room.updatedAt = new Date().toISOString();
     this.rooms.set(room.roomCode, room);
@@ -109,23 +130,16 @@ export class RoomManager {
   }): MultiplayerRoomState {
     const roomCode = this.generateRoomCode();
     const mode: AuctionMode = params.mode ?? 'mega';
-    const timerSeconds = Math.max(3, Math.min(60, Math.round(params.timerSeconds ?? 12)));
+    const timerSeconds = normalizeBidTimer(params.timerSeconds ?? 10);
     const config: AuctionConfig = {
       mode,
       timerSeconds,
+      botDifficulty: 'medium',
       seed: Math.floor(Math.random() * 1_000_000) + 1,
     };
 
-    const chosenFranchise = params.franchise ?? 'MI';
     const auctionState = createAuctionState(config, {}, this.players);
     auctionState.phase = 'lobby';
-    auctionState.teams[chosenFranchise] = {
-      ...auctionState.teams[chosenFranchise],
-      managerName: params.managerName,
-      isAI: false,
-      isConnected: true,
-      isReady: false,
-    };
 
     const now = new Date().toISOString();
     const room: MultiplayerRoomState = {
@@ -136,7 +150,7 @@ export class RoomManager {
         [params.clientId]: {
           clientId: params.clientId,
           managerName: params.managerName,
-          franchise: chosenFranchise,
+          franchise: null,
           isHost: true,
           isReady: false,
           connected: true,
@@ -191,6 +205,7 @@ export class RoomManager {
       disconnectedAt: null,
     };
     room.participants[params.clientId] = participant;
+    if (room.auctionState.phase !== 'lobby') this.assignAvailableSeat(room, participant);
     this.persistAndEmit(room);
     return { ok: true, room };
   }
@@ -205,7 +220,65 @@ export class RoomManager {
     if (p.franchise) {
       room.auctionState.teams[p.franchise].isConnected = false;
     }
+    if ((room.auctionState.phase === 'lobby' &&
+        !Object.values(room.participants).some(participant => participant.connected)) ||
+        (room.auctionState.phase !== 'lobby' && room.auctionState.phase !== 'completed' &&
+        !Object.values(room.participants).some(participant => participant.connected && participant.franchise))) {
+      this.closeRoom(room);
+      return;
+    }
     this.persistAndEmit(room);
+  }
+
+  private assignAvailableSeat(room: MultiplayerRoomState, participant: MultiplayerParticipant): void {
+    const available = FRANCHISES.filter(f => {
+      const team = room.auctionState.teams[f.code];
+      return !team.isExcluded && team.isAI && !Object.values(room.participants).some(p => p.franchise === f.code);
+    });
+    if (!available.length) return;
+    const code = this.rng.pick(available).code;
+    participant.franchise = code;
+    const team = room.auctionState.teams[code];
+    Object.assign(team, { isAI: false, isVacant: false, isConnected: participant.connected,
+      isReady: participant.isReady, managerName: participant.managerName });
+  }
+
+  setFranchises(roomCode: string, clientId: string, codes: FranchiseCode[]): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can select teams.' };
+    if (!Array.isArray(codes) || !codes.length || codes.some(c => !FRANCHISES.some(f => f.code === c)))
+      return { ok: false, error: 'Select at least one valid franchise.' };
+    const selected = new Set(codes);
+    const lobby = room.auctionState.phase === 'lobby';
+    if (!lobby && FRANCHISES.some(f => room.auctionState.teams[f.code].isExcluded && selected.has(f.code)))
+      return { ok: false, error: 'Teams can only be added before the auction starts.' };
+    const connected = Object.values(room.participants).filter(p => p.connected).length;
+    if (lobby && selected.size < connected)
+      return { ok: false, error: 'Keep at least one team per connected manager.' };
+    for (const f of FRANCHISES) {
+      const team = room.auctionState.teams[f.code];
+      team.isExcluded = !selected.has(f.code);
+      if (team.isExcluded) {
+        for (const p of Object.values(room.participants)) if (p.franchise === f.code) p.franchise = null;
+        Object.assign(team, { isAI: true, isVacant: true, isConnected: false, managerName: 'Excluded' });
+      } else if (lobby) {
+        Object.assign(team, { isAI: true, isVacant: false, isConnected: true, managerName: f.code + ' AI Director' });
+      }
+    }
+    if (room.auctionState.phase === 'bidding' && room.auctionState.highestBidder &&
+        room.auctionState.teams[room.auctionState.highestBidder].isExcluded) {
+      const bid = room.auctionState.bidHistory.find(b => b.playerId === room.auctionState.currentPlayerId &&
+        !room.auctionState.teams[b.franchise].isExcluded);
+      const player = this.playerMap.get(room.auctionState.currentPlayerId ?? '');
+      room.auctionState.highestBidder = bid?.franchise ?? null;
+      room.auctionState.currentBidLakhs = bid?.amountLakhs ?? player?.basePriceLakhs ?? 0;
+    }
+    if (!lobby) for (const p of Object.values(room.participants)) {
+      if (p.connected && !p.franchise) this.assignAvailableSeat(room, p);
+    }
+    this.persistAndEmit(room);
+    return { ok: true };
   }
 
   selectFranchise(
@@ -215,11 +288,15 @@ export class RoomManager {
   ): { ok: boolean; error?: string } {
     const room = this.getRoom(roomCode);
     if (!room) return { ok: false, error: 'Room not found.' };
-    if (room.auctionState.phase !== 'lobby') {
-      return { ok: false, error: 'Cannot change franchise after auction starts.' };
-    }
     const participant = room.participants[clientId];
     if (!participant) return { ok: false, error: 'Participant not found.' };
+    if (!FRANCHISES.some(f => f.code === franchise)) return { ok: false, error: 'Unknown franchise.' };
+    if (room.auctionState.phase === 'lobby') return { ok: false, error: 'Teams are assigned randomly when the host starts.' };
+    if (room.auctionState.teams[franchise].isExcluded || !room.auctionState.teams[franchise].isAI)
+      return { ok: false, error: 'This team is unavailable.' };
+    if (participant.franchise && participant.franchise !== franchise) {
+      return { ok: false, error: 'You already manage a franchise in this auction.' };
+    }
 
     const takenByOther = Object.values(room.participants).some(
       (p) => p.clientId !== clientId && p.franchise === franchise
@@ -240,11 +317,50 @@ export class RoomManager {
     room.auctionState.teams[franchise] = {
       ...room.auctionState.teams[franchise],
       isAI: false,
+      isVacant: false,
       isConnected: participant.connected,
       isReady: participant.isReady,
       managerName: participant.managerName,
     };
 
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  kickParticipant(roomCode: string, hostClientId: string, targetClientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.hostClientId !== hostClientId) return { ok: false, error: 'Only the host can remove managers.' };
+    if (targetClientId === hostClientId) return { ok: false, error: 'The host cannot be removed.' };
+    const target = room.participants[targetClientId];
+    if (!target) return { ok: false, error: 'Manager not found.' };
+    if (target.franchise) {
+      const team = room.auctionState.teams[target.franchise];
+      team.isAI = true;
+      team.isVacant = false;
+      team.isConnected = true;
+      team.isReady = true;
+      team.managerName = `${target.franchise} AI Director`;
+    }
+    delete room.participants[targetClientId];
+    if (room.auctionState.phase !== 'lobby') {
+      for (const p of Object.values(room.participants)) {
+        if (p.connected && !p.franchise) this.assignAvailableSeat(room, p);
+      }
+    }
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  removeBot(roomCode: string, hostClientId: string, franchise: FranchiseCode): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.hostClientId !== hostClientId) return { ok: false, error: 'Only the host can remove bots.' };
+    const team = room.auctionState.teams[franchise];
+    if (!team || !team.isAI) return { ok: false, error: 'This franchise is not controlled by a bot.' };
+    team.isVacant = true;
+    team.managerName = 'Available seat';
+    team.isReady = false;
     this.persistAndEmit(room);
     return { ok: true };
   }
@@ -265,26 +381,37 @@ export class RoomManager {
   updateConfig(
     roomCode: string,
     clientId: string,
-    updates: { mode?: AuctionMode; timerSeconds?: number }
+    updates: { mode?: AuctionMode; timerSeconds?: number; botDifficulty?: BotDifficulty }
   ): { ok: boolean; error?: string } {
     const room = this.getRoom(roomCode);
     if (!room) return { ok: false, error: 'Room not found.' };
     if (room.hostClientId !== clientId) {
       return { ok: false, error: 'Only the room host can change settings.' };
     }
+    if (updates.botDifficulty !== undefined && !isBotDifficulty(updates.botDifficulty))
+      return { ok: false, error: 'Unknown bot difficulty.' };
     if (room.auctionState.phase !== 'lobby') {
-      return { ok: false, error: 'Settings can only be changed in the lobby.' };
+      if (updates.mode !== undefined || updates.botDifficulty !== undefined || updates.timerSeconds === undefined || !Number.isFinite(updates.timerSeconds)) {
+        return { ok: false, error: 'Only the bid timer can be changed during an auction.' };
+      }
+      const timerSeconds = normalizeBidTimer(updates.timerSeconds);
+      room.config = { ...room.config, timerSeconds };
+      room.auctionState = { ...room.auctionState, config: room.config };
+      this.persistAndEmit(room);
+      return { ok: true };
     }
 
     const nextMode = updates.mode ?? room.config.mode;
     const nextTimer =
       updates.timerSeconds !== undefined
-        ? Math.max(3, Math.min(60, Math.round(updates.timerSeconds)))
+        ? normalizeBidTimer(updates.timerSeconds)
         : room.config.timerSeconds;
 
-    room.config = { ...room.config, mode: nextMode, timerSeconds: nextTimer };
+    room.config = { ...room.config, mode: nextMode, timerSeconds: nextTimer,
+      botDifficulty: updates.botDifficulty ?? room.config.botDifficulty ?? 'medium' };
     const fresh = createAuctionState(room.config, {}, this.players);
     fresh.phase = 'lobby';
+    for (const f of FRANCHISES) fresh.teams[f.code].isExcluded = room.auctionState.teams[f.code].isExcluded;
     for (const p of Object.values(room.participants)) {
       if (p.franchise) {
         fresh.teams[p.franchise] = {
@@ -329,8 +456,14 @@ export class RoomManager {
       return { ok: false, error: 'Auction already started.' };
     }
 
-    // Ensure unassigned franchises become AI
-    this.fillAIManagers(roomCode, clientId);
+    const connected = Object.values(room.participants).filter(p => p.connected);
+    const selected = FRANCHISES.filter(f => !room.auctionState.teams[f.code].isExcluded);
+    if (connected.length > selected.length) return { ok: false, error: 'Select enough teams for all managers.' };
+    for (const p of Object.values(room.participants)) p.franchise = null;
+    for (const f of selected) Object.assign(room.auctionState.teams[f.code], {
+      isAI: true, isVacant: false, isConnected: true, isReady: true, managerName: f.code + ' AI Director'
+    });
+    for (const p of this.rng.shuffle(connected)) this.assignAvailableSeat(room, p);
     room.auctionState = {
       ...room.auctionState,
       phase: 'bidding',
@@ -531,6 +664,7 @@ export class RoomManager {
   }
 
   private finalizeSquads(room: MultiplayerRoomState): void {
+    room.auctionState = finishAuctionAndEnsureLegalSquads(room.auctionState, this.players, this.playerMap);
     for (const f of FRANCHISES) {
       room.squads[f.code] = autoBuildSquadLineup(
         f.code,
@@ -545,6 +679,15 @@ export class RoomManager {
     this.tickCounter++;
     for (const room of this.rooms.values()) {
       const st = room.auctionState;
+      if (st.phase === 'lobby' && !Object.values(room.participants).some(p => p.connected)) {
+        this.closeRoom(room);
+        continue;
+      }
+      if (st.phase !== 'lobby' && st.phase !== 'completed' &&
+          !Object.values(room.participants).some(p => p.connected && p.franchise)) {
+        this.closeRoom(room);
+        continue;
+      }
       if (st.phase === 'lobby' || st.phase === 'completed' || st.isPaused) continue;
 
       if (st.phase === 'bidding' && st.currentPlayerId) {

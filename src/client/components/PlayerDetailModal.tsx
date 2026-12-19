@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import { X, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatCurrencyLakhs } from '@shared/constants';
 import type { Player } from '@shared/types';
+import { PlayerPortrait } from './PlayerPortrait';
 
 interface PlayerDetailModalProps {
   player: Player | null;
@@ -43,9 +44,7 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
         <div className="p-6">
           <div className="flex items-start justify-between gap-4 border-b border-slate-700/70 pb-4">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500/30 to-sky-500/30 border border-amber-400/40 font-display text-xl font-bold text-amber-300">
-                {player.initials}
-              </div>
+              <PlayerPortrait player={player} showCredit />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 id={titleId} className="text-2xl font-bold text-white">
@@ -83,6 +82,14 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
           </div>
 
           {/* Provenance Banner */}
+          {player.referenceTotals && <div className="reference-totals">
+            <strong>Public list totals</strong>
+            <span>Matches {player.referenceTotals.matches ?? '—'}</span>
+            <span>Runs {player.referenceTotals.runs?.toLocaleString() ?? '—'}</span>
+            <span>Wickets {player.referenceTotals.wickets ?? '—'}</span>
+            <a href={player.referenceTotals.source} target="_blank" rel="noreferrer">MegaAuction source</a>
+            <small>Totals use the scope published by the source. Detailed statistics below use the profile’s own source.</small>
+          </div>}
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-slate-700/80 bg-slate-900/70 p-3 text-xs text-slate-300">
             {player.derivedRatings.isEstimated ? (
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
@@ -95,7 +102,7 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
               </span>{' '}
               — {player.derivedRatings.ratingSource}.{' '}
               <span className="text-slate-400">
-                Source: {player.historicalStats.dataProvenance.source}.
+                Source: {(player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).dataProvenance.source}.
               </span>
             </div>
           </div>
@@ -154,31 +161,31 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
 
             <div className="rounded-xl border border-slate-700/70 bg-slate-900/60 p-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-sky-300">
-                Historical IPL Statistics
+                {player.domesticT20Stats ? 'Syed Mushtaq Ali Trophy Statistics' : player.internationalT20Stats ? 'International T20 Statistics' : 'Historical IPL Statistics'}
               </h2>
               <dl className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
                 <dt className="text-slate-400">Matches / Innings</dt>
                 <dd className="text-right">
-                  {statOrMissing(player.historicalStats.matches)} /{' '}
-                  {statOrMissing(player.historicalStats.innings)}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).matches)} /{' '}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).innings)}
                 </dd>
                 <dt className="text-slate-400">Runs (Avg / SR)</dt>
                 <dd className="text-right">
-                  {statOrMissing(player.historicalStats.runs)} (
-                  {statOrMissing(player.historicalStats.battingAvg)} /{' '}
-                  {statOrMissing(player.historicalStats.strikeRate)})
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).runs)} (
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).battingAvg)} /{' '}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).strikeRate)})
                 </dd>
                 <dt className="text-slate-400">50s / 100s / HS</dt>
                 <dd className="text-right">
-                  {statOrMissing(player.historicalStats.fifties)} /{' '}
-                  {statOrMissing(player.historicalStats.hundreds)} /{' '}
-                  {statOrMissing(player.historicalStats.highestScore)}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).fifties)} /{' '}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).hundreds)} /{' '}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).highestScore)}
                 </dd>
                 <dt className="text-slate-400">Wickets (Econ / Best)</dt>
                 <dd className="text-right">
-                  {statOrMissing(player.historicalStats.wickets)} (
-                  {statOrMissing(player.historicalStats.economy)} /{' '}
-                  {statOrMissing(player.historicalStats.bestBowling)})
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).wickets)} (
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).economy)} /{' '}
+                  {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).bestBowling)})
                 </dd>
               </dl>
             </div>
@@ -188,29 +195,29 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
             <section className="arena-section">
               <h2 className="arena-section-title">Fielding</h2>
               <p className="text-sm text-slate-300">
-                Catches {statOrMissing(player.historicalStats.catches)} · Run-outs {statOrMissing(player.historicalStats.runOuts)} · Stumpings {statOrMissing(player.historicalStats.stumpings)}
+                Catches {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).catches)} · Run-outs {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).runOuts)} · Stumpings {statOrMissing((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).stumpings)}
               </p>
             </section>
             <section className="arena-section">
               <h2 className="arena-section-title">Matchups</h2>
-              {Object.entries(player.historicalStats.matchupStats).map(([key, split]) => split && (
+              {Object.entries((player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).matchupStats).map(([key, split]) => split && (
                 <p key={key} className="text-xs text-slate-300">
                   {key} · {statOrMissing(split.balls)} balls · SR {statOrMissing(split.strikeRate)} · Econ {statOrMissing(split.economy)}
                 </p>
               ))}
             </section>
           </div>
-          {!!player.historicalStats.venueStats?.length && (
+          {!!(player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).venueStats?.length && (
             <section className="arena-section mt-4">
               <h2 className="arena-section-title">Venue statistics</h2>
-              {player.historicalStats.venueStats.map(v => (
+              {(player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).venueStats?.map(v => (
                 <p key={v.venueId} className="text-xs text-slate-300">
                   {v.venueId} · {v.matches} matches · {v.runs} runs · {v.wickets} wickets
                 </p>
               ))}
             </section>
           )}
-          {player.historicalStats.recentSeasons.length > 0 && (
+          {(player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).recentSeasons.length > 0 && (
             <div className="mt-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
                 Imported Season Breakdown
@@ -229,7 +236,7 @@ export const PlayerDetailModal: React.FC<PlayerDetailModalProps> = ({ player, on
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800">
-                    {player.historicalStats.recentSeasons.map((s) => (
+                    {(player.domesticT20Stats ?? player.internationalT20Stats ?? player.historicalStats).recentSeasons.map((s) => (
                       <tr key={s.season}>
                         <th scope="row" className="px-3 py-2 font-mono-num">{s.season}</th>
                         <td className="px-3 py-2 font-mono-num">{s.matches}</td>

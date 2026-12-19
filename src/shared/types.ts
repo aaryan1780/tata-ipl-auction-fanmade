@@ -38,7 +38,7 @@ export type PlayingRole =
   | 'Leg-spinner'
   | 'Left-arm spinner';
 
-export type BattingHand = 'Right-hand' | 'Left-hand';
+export type BattingHand = 'Right-hand' | 'Left-hand' | 'Unknown';
 
 export type BowlingCategory = 'pace' | 'spin' | 'none';
 
@@ -249,7 +249,12 @@ export interface Player {
   ipl2023To2025Teams?: FranchiseCode[];
   seasonsPlayed?: number[];
   era?: string;
+  referenceTotals?: { matches: number | null; runs: number | null; wickets: number | null; source: string };
+  referenceRole?: 'Batter' | 'Wicket-keeper' | 'All-rounder' | 'Bowler';
+  referenceSet?: string;
   historicalStats: HistoricalStats;
+  internationalT20Stats?: HistoricalStats;
+  domesticT20Stats?: HistoricalStats;
   derivedRatings: DerivedRatings;
 }
 
@@ -281,6 +286,8 @@ export interface AuctionTeamState {
   franchise: FranchiseCode;
   managerName: string;
   isAI: boolean;
+  isVacant?: boolean;
+  isExcluded?: boolean;
   aiPersonality?: AIPersonality;
   isConnected: boolean;
   isReady: boolean;
@@ -308,9 +315,12 @@ export type AuctionPhase =
   | 'recall_selection'
   | 'completed';
 
+export type BotDifficulty = 'easy' | 'medium' | 'hard' | 'legendary';
+
 export interface AuctionConfig {
+  botDifficulty?: BotDifficulty;
   mode: AuctionMode;
-  timerSeconds: number; // 3 to 60
+  timerSeconds: number; // 3, 5, 7, 10, 15 or 20 seconds
   seed: number;
 }
 
@@ -338,11 +348,13 @@ export interface AuctionState {
     priceLakhs: number;
     timestamp: number;
   } | null;
+  resolutions?: NonNullable<AuctionState['lastResolution']>[];
 }
 
 export interface SquadLineup {
   franchise: FranchiseCode;
   playingXI: string[];
+  playingSlots?: (string | null)[];
   impactPool: string[]; // up to 4-5 eligible substitutes
   captainId: string | null;
   viceCaptainId: string | null;
@@ -536,11 +548,19 @@ export interface MatchState {
   winner: FranchiseCode | 'TIE' | null;
   resultSummary: string;
   playerOfTheMatchId: string | null;
+  superOver?: {
+    winner: FranchiseCode;
+    rounds: Array<{
+      first: { team: FranchiseCode; runs: number; wickets: number; balls: number; deliveries: string[] };
+      second: { team: FranchiseCode; runs: number; wickets: number; balls: number; deliveries: string[] };
+    }>;
+  };
   seed: number;
   rngState: number;
   teamXIs: Record<FranchiseCode, string[]>;
   impactPools: Record<FranchiseCode, string[]>;
   captainIds: Record<FranchiseCode, string | null>;
+  viceCaptainIds?: Partial<Record<FranchiseCode, string | null>>;
   keeperIds: Record<FranchiseCode, string | null>;
   bowlingPlans: Record<FranchiseCode, string[]>;
 }
@@ -618,6 +638,11 @@ export interface TournamentState {
 
 export interface UserSettings {
   soundEnabled: boolean;
+  announcerEnabled?: boolean;
+  announcerVoiceURI?: string;
+  announcerFinalCall?: boolean;
+  announcerRate?: number;
+  unsoldSoundEnabled?: boolean;
   animationsEnabled: boolean;
   defaultTimerSeconds: number;
   seasonRuleYear: 2023 | 2024 | 2025;
@@ -640,6 +665,7 @@ export interface SavedGameState {
 export interface MultiplayerRoomSummary {
   roomCode: string;
   hostName: string;
+  hostClientId?: string;
   mode: AuctionMode;
   timerSeconds: number;
   phase: AuctionPhase;

@@ -176,6 +176,15 @@ export function computeAIMaxBidLakhs(
     }
   }
 
+  const difficulty = state.config.botDifficulty ?? 'medium';
+  // Easier managers give less weight to squad gaps. Experienced managers value scarcity.
+  if (difficulty === 'easy') needFactor = 1 + (needFactor - 1) * 0.35;
+  if (difficulty === 'hard') needFactor = 1 + (needFactor - 1) * 1.35;
+  if (difficulty === 'legendary') {
+    needFactor = 1 + (needFactor - 1) * 1.65;
+    if (overall >= 86 && !player.isOverseas) needFactor += 0.08;
+  }
+
   // Purse pacing: avoid blowing entire purse early when many slots remain
   const slotsNeededForMin = Math.max(1, rules.minSquad - team.roster.length);
   const maxLegalBid = getMaxAllowableBidLakhs(team, state.config.mode);
@@ -190,8 +199,12 @@ export function computeAIMaxBidLakhs(
   );
 
   // Rival competition jitter (+/- 12%) using deterministic seed
-  const jitter = 0.88 + rng.next() * 0.24;
-  const rawMax = Math.round(marketValueLakhs * needFactor * jitter);
+  const jitter = difficulty === 'easy' ? 0.72 + rng.next() * 0.50
+    : difficulty === 'hard' ? 0.95 + rng.next() * 0.10
+    : difficulty === 'legendary' ? 0.98 + rng.next() * 0.04
+    : 0.88 + rng.next() * 0.24;
+  const valueScale = difficulty === 'easy' ? 0.75 : difficulty === 'hard' ? 1.04 : difficulty === 'legendary' ? 1.07 : 1;
+  const rawMax = Math.round(marketValueLakhs * needFactor * jitter * valueScale);
 
   // Never bid above max legal bid or paced cap (unless close to full minimum squad)
   const effectiveCap =
@@ -235,7 +248,7 @@ export function pickNextAIBidder(
   const willing: AIBidCandidate[] = [];
   for (const f of FRANCHISES) {
     const team = state.teams[f.code];
-    if (!team.isAI || team.passedCurrentPlayer) continue;
+    if (!team.isAI || team.isExcluded || team.isVacant || team.passedCurrentPlayer) continue;
     const check = canTeamBid(state, f.code, player, playerMap);
     if (!check.allowed) continue;
 
@@ -259,7 +272,9 @@ export function pickNextAIBidder(
 
   // Occasionally let the hungriest team step in first, with natural variation
   willing.sort((a, b) => b.maxBidLakhs - a.maxBidLakhs);
-  const topSubset = willing.slice(0, Math.min(3, willing.length));
+  const difficulty = state.config.botDifficulty ?? 'medium';
+  const shortlistSize = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 3 : difficulty === 'hard' ? 2 : 1;
+  const topSubset = willing.slice(0, Math.min(shortlistSize, willing.length));
   return rng.pick(topSubset);
 }
 
@@ -322,7 +337,7 @@ export function pickAIRecallCandidate(
   const rules = AUCTION_MODE_RULES[state.config.mode];
   for (const f of FRANCHISES) {
     const team = state.teams[f.code];
-    if (!team.isAI) continue;
+    if (!team.isAI || team.isExcluded || team.isVacant) continue;
     if (team.recallsUsed >= rules.maxRecallsPerTeam) continue;
     if (team.roster.length >= rules.maxSquad) continue;
 
