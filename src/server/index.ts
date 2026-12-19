@@ -1,0 +1,294 @@
+import cors from 'cors';
+import express from 'express';
+import fs from 'node:fs';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { Server as SocketIOServer } from 'socket.io';
+import { importCricsheetMatchesIntoPlayers, type CricsheetMatchJSON } from '../shared/playerDb.js';
+import type { AuctionMode, FranchiseCode, Player, Venue } from '../shared/types.js';
+import { RoomManager } from './roomManager.js';
+import { RoomStore } from './roomStore.js';
+
+export function loadServerData(rootDir: string = process.cwd()) {
+  const modernPath = path.join(rootDir, 'data', 'players-2023-2025.json');
+  const legendsPath = path.join(rootDir, 'data', 'legends.json');
+  const venuesPath = path.join(rootDir, 'data', 'venues.json');
+
+  const modern: Player[] = JSON.parse(fs.readFileSync(modernPath, 'utf-8'));
+  const legends: Player[] = JSON.parse(fs.readFileSync(legendsPath, 'utf-8'));
+  const venues: Venue[] = JSON.parse(fs.readFileSync(venuesPath, 'utf-8'));
+  return { modern, legends, allPlayers: [...modern, ...legends], venues };
+}
+
+export function createAppServer(options?: {
+  port?: number;
+  roomsDir?: string;
+  autoStartLoop?: boolean;
+}) {
+  const app = express();
+  app.use(cors());
+  app.use(express.json({ limit: '15mb' }));
+
+  const httpServer = createServer(app);
+  const io = new SocketIOServer(httpServer, {
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST'],
+    },
+  });
+
+  const data = loadServerData();
+  const store = new RoomStore(options?.roomsDir);
+  const roomManager = new RoomManager({
+    store,
+    players: data.allPlayers,
+    autoStartLoop: options?.autoStartLoop ?? true,
+    onRoomUpdate: (room) => {
+      io.to(room.roomCode).emit('room:state', room);
+    },
+  });
+
+  // REST API endpoints
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      ok: true,
+      playersCount: data.allPlayers.length,
+      venuesCount: data.venues.length,
+      activeRooms: roomManager.listRooms().length,
+    });
+  });
+
+  app.get('/api/rooms', (_req, res) => {
+    res.json({
+      active: roomManager.listRooms(),
+      history: roomManager.getHistory(),
+    });
+  });
+
+  app.get('/api/rooms/:code', (req, res) => {
+    const room = roomManager.getRoom(req.params.code);
+    if (!room) {
+      res.status(404).json({ error: 'Room not found' });
+      return;
+    }
+    res.json(room);
+  });
+
+  app.post('/api/players/import-cricsheet', (req, res) => {
+    try {
+      const payload = req.body as { matches?: CricsheetMatchJSON[] | CricsheetMatchJSON };
+      const matches = Array.isArray(payload.matches)
+        ? payload.matches
+        : payload.matches
+        ? [payload.matches]
+        : [];
+      const result = importCricsheetMatchesIntoPlayers(data.allPlayers, matches);
+      res.json({
+        processedMatches: result.processedMatches,
+        matchedCount: result.matchedCount,
+        updatedPlayers: result.updatedPlayers,
+      });
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  });
+
+  // Serve built client static files in production
+  const distClient = path.resolve(process.cwd(), 'dist', 'client');
+  if (fs.existsSync(distClient)) {
+    app.use(express.static(distClient));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(distClient, 'index.html'));
+    });
+  }
+
+  // Socket.IO real-time authoritative handlers
+  io.on('connection', (socket) => {
+    let boundRoomCode: string | null = null;
+    let boundClientId: string | null = null;
+
+    socket.on(
+      'room:create',
+      (
+        payload: {
+          clientId: string;
+          managerName: string;
+          franchise?: FranchiseCode | null;
+          mode?: AuctionMode;
+          timerSeconds?: number;
+        },
+        ack?: (res: unknown) => void
+      ) => {
+        const room = roomManager.createRoom(payload);
+        boundRoomCode = room.roomCode;
+        boundClientId = payload.clientId;
+        socket.join(room.roomCode);
+        ack?.({ ok: true, room });
+      }
+    );
+
+    socket.on(
+      'room:join',
+      (
+        payload: { roomCode: string; clientId: string; managerName: string },
+        ack?: (res: unknown) => void
+      ) => {
+        const res = roomManager.joinRoom(payload);
+        if (res.ok && res.room) {
+          boundRoomCode = res.room.roomCode;
+          boundClientId = payload.clientId;
+          socket.join(res.room.roomCode);
+        }
+        ack?.(res);
+      }
+    );
+
+    socket.on(
+      'room:selectFranchise',
+      (
+        payload: { roomCode: string; clientId: string; franchise: FranchiseCode },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(roomManager.selectFranchise(payload.roomCode, payload.clientId, payload.franchise));
+      }
+    );
+
+    socket.on(
+      'room:toggleReady',
+      (
+        payload: { roomCode: string; clientId: string; ready?: boolean },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(roomManager.toggleReady(payload.roomCode, payload.clientId, payload.ready));
+      }
+    );
+
+    socket.on(
+      'room:updateConfig',
+      (
+        payload: {
+          roomCode: string;
+          clientId: string;
+          mode?: AuctionMode;
+          timerSeconds?: number;
+        },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(
+          roomManager.updateConfig(payload.roomCode, payload.clientId, {
+            mode: payload.mode,
+            timerSeconds: payload.timerSeconds,
+          })
+        );
+      }
+    );
+
+    socket.on(
+      'room:fillAI',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.fillAIManagers(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'auction:start',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.startAuction(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'auction:bid',
+      (
+        payload: {
+          roomCode: string;
+          clientId: string;
+          expectedPlayerId?: string;
+          expectedBidLakhs?: number;
+        },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(roomManager.handleBid(payload));
+      }
+    );
+
+    socket.on(
+      'auction:pass',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.handlePass(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'auction:togglePause',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.togglePause(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'auction:nextLot',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.hostNextLot(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'auction:recall',
+      (
+        payload: { roomCode: string; clientId: string; playerId: string },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(roomManager.recallPlayer(payload.roomCode, payload.clientId, payload.playerId));
+      }
+    );
+
+    socket.on(
+      'auction:complete',
+      (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+        ack?.(roomManager.completeAuction(payload.roomCode, payload.clientId));
+      }
+    );
+
+    socket.on(
+      'room:replaceWithAI',
+      (
+        payload: { roomCode: string; clientId: string; targetFranchise: FranchiseCode },
+        ack?: (res: unknown) => void
+      ) => {
+        ack?.(
+          roomManager.replaceDisconnectedWithAI(
+            payload.roomCode,
+            payload.clientId,
+            payload.targetFranchise
+          )
+        );
+      }
+    );
+
+    socket.on('disconnect', () => {
+      if (boundRoomCode && boundClientId) {
+        roomManager.markDisconnected(boundRoomCode, boundClientId);
+      }
+    });
+  });
+
+  return { app, httpServer, io, roomManager, store };
+}
+
+// Start server directly when executed as main entrypoint
+const isDirectRun =
+  process.argv[1] &&
+  (process.argv[1].endsWith('index.ts') || process.argv[1].endsWith('index.js'));
+
+if (isDirectRun) {
+  const port = Number(process.env.PORT ?? 3001);
+  const { httpServer } = createAppServer({ port });
+  httpServer.listen(port, () => {
+    console.log(`CricPremier Multiplayer & API Server listening on http://localhost:${port}`);
+  });
+}

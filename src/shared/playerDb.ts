@@ -227,6 +227,7 @@ interface PlayerAccumulator {
   midBowlWkts: number;
   deathBowlBalls: number;
   deathBowlRuns: number;
+  deathBowlWkts: number;
   bestWkts: number;
   bestRuns: number;
   seasons: Map<number, { matches: Set<string>; runs: number; balls: number; wickets: number; bowlBalls: number; bowlRuns: number }>;
@@ -266,6 +267,7 @@ function getOrCreateAcc(map: Map<string, PlayerAccumulator>, name: string): Play
       midBowlWkts: 0,
       deathBowlBalls: 0,
       deathBowlRuns: 0,
+      deathBowlWkts: 0,
       bestWkts: 0,
       bestRuns: 999,
       seasons: new Map(),
