@@ -43,6 +43,11 @@ interface SquadManagerProps {
   onSignFreeAgent: (playerId: string) => string;
   onLaunchTournament: () => void;
   initialPage?: 'trading' | 'squads' | 'players';
+  isHost?: boolean;
+  confirmedSquads?: FranchiseCode[];
+  tradingLocked?: boolean;
+  onConfirmSquad?: (franchise: FranchiseCode) => void;
+  onLockTrading?: () => void;
 }
 
 export const SquadManager: React.FC<SquadManagerProps> = ({
@@ -58,12 +63,20 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
   onSignFreeAgent,
   onLaunchTournament,
   initialPage = 'trading',
+  isHost = true,
+  confirmedSquads = [],
+  tradingLocked = false,
+  onConfirmSquad,
+  onLockTrading,
 }) => {
   const [selectedFranchise, setSelectedFranchise] = useState<FranchiseCode>(userFranchise);
   const [page, setPage] = useState<'trading' | 'squads' | 'players'>(initialPage);
-  const [locked, setLocked] = useState(false);
+  const [soloLocked, setSoloLocked] = useState(false);
+  const locked = onLockTrading ? tradingLocked : soloLocked;
 
   const activeTeamCount = FRANCHISES.filter(f => !auctionState.teams[f.code].isExcluded).length;
+  const unconfirmedCount = FRANCHISES.filter(f => !auctionState.teams[f.code].isExcluded &&
+    !auctionState.teams[f.code].isAI && !confirmedSquads.includes(f.code)).length;
   const mode = auctionState.config.mode;
   const rules = AUCTION_MODE_RULES[mode];
   const team = auctionState.teams[selectedFranchise];
@@ -101,7 +114,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
     <div className="squad-workspace mx-auto max-w-7xl px-4 py-4">
       <nav className="operations-tabs" aria-label="Franchise operations">
         {(['trading', 'simulator', 'squads', 'players'] as const).map(item => <button key={item} type="button"
-          aria-pressed={page === item} onClick={() => { if (item === 'simulator') { if (userValidation.valid && activeTeamCount >= 4) { setLocked(true); onLaunchTournament(); } }
+          aria-pressed={page === item} onClick={() => { if (item === 'simulator') { if (isHost && userValidation.valid && activeTeamCount >= 4 && unconfirmedCount === 0) { onLaunchTournament(); } }
             else setPage(item); }}>{item}</button>)}
       </nav>
       <div className="operations-steps"><span className={page === 'trading' ? 'active' : ''}>1 · Trade</span>
@@ -109,7 +122,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
       {page === 'trading' && <TradingWindow auction={auctionState} user={userFranchise} players={playerMap} trades={trades}
         onResolveTrade={onResolveTrade}
         onSignFreeAgent={onSignFreeAgent} onInspect={onInspectPlayer}
-        locked={locked} onLock={() => setLocked(true)} onSquads={() => setPage('squads')} onTrade={onProposeTrade} />}
+        locked={locked} isHost={isHost} onLock={() => onLockTrading ? onLockTrading() : setSoloLocked(true)} onSquads={() => setPage('squads')} onTrade={onProposeTrade} />}
       {page === 'players' && <div className="inventory-grid">{userRosterPlayersForDisplay(auctionState, userFranchise, playerMap).map(p =>
         <button type="button" key={p.id} className="inventory-card" onClick={() => onInspectPlayer(p)}><PlayerPortrait player={p} />
           <strong>{p.name}</strong><small>{p.role}</small></button>)}</div>}
@@ -123,15 +136,16 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
           <h1 className="text-3xl font-extrabold text-white">Squad &amp; Lineup Manager</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button
+          {isHost && <button
             type="button"
-            disabled={!userValidation.valid || activeTeamCount < 4}
+            disabled={!userValidation.valid || activeTeamCount < 4 || unconfirmedCount > 0}
             onClick={onLaunchTournament}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105 disabled:cursor-not-allowed disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500"
           >
             <Trophy className="h-4 w-4" aria-hidden="true" />
-            {activeTeamCount < 4 ? 'Four teams required for playoffs' : 'Start Tournament Season →'}
-          </button>
+            {activeTeamCount < 4 ? 'Four teams required for playoffs' : unconfirmedCount ? `Waiting for ${unconfirmedCount} confirmed lineup${unconfirmedCount === 1 ? '' : 's'}` : 'Start Tournament Season →'}
+          </button>}
+          {!isHost && <span className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300">Waiting for the host to start the season</span>}
         </div>
       </div>
 
@@ -174,8 +188,13 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
           <header className="lineup-roster-header">
             <div><h2>{FRANCHISE_MAP[selectedFranchise].name} · All Players</h2>
               <small>Purse {formatCurrencyLakhs(team.purseLakhs)} · {team.roster.length} players · {getOverseasCount(team, playerMap)} overseas</small></div>
-            {isEditable && <button type="button" onClick={() => onUpdateLineup(selectedFranchise,
-              autoBuildSquadLineup(selectedFranchise, team.roster, playerMap, mode))}><Sparkles size={14} /> Auto-pick</button>}
+            {isEditable && <div className="flex gap-2">
+              <button type="button" onClick={() => onUpdateLineup(selectedFranchise,
+                autoBuildSquadLineup(selectedFranchise, team.roster, playerMap, mode))}><Sparkles size={14} /> Auto-pick</button>
+              <button type="button" disabled={!validation.valid || !onConfirmSquad} onClick={() => onConfirmSquad?.(selectedFranchise)}>
+                {confirmedSquads.includes(selectedFranchise) ? 'Reconfirm lineup' : 'Confirm lineup'}
+              </button>
+            </div>}
           </header>
           <div className="lineup-roster-list">{team.roster.map(item => {
             const p = playerMap.get(item.playerId);

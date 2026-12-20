@@ -52,6 +52,7 @@ export function createAppServer(options?: {
     store,
     players: data.allPlayers,
     legacyPlayers: data.legacyPlayers,
+    venues: data.venues,
     autoStartLoop: options?.autoStartLoop ?? true,
     onRoomUpdate: (room) => {
       io.to(room.roomCode).emit('room:state', room);
@@ -138,6 +139,34 @@ export function createAppServer(options?: {
 
     socket.on('room:removeBot', (payload: { roomCode: string; clientId: string; franchise: FranchiseCode }, ack?: (res: unknown) => void) => {
       ack?.(roomManager.removeBot(payload.roomCode, payload.clientId, payload.franchise));
+    });
+
+    socket.on('room:updateSquad', (payload: { roomCode: string; clientId: string; squad: import('../shared/types.js').SquadLineup }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.updateSquad(payload.roomCode, payload.clientId, payload.squad));
+    });
+    socket.on('room:confirmSquad', (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.confirmSquad(payload.roomCode, payload.clientId));
+    });
+    socket.on('room:lockTrading', (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.lockTrading(payload.roomCode, payload.clientId));
+    });
+    socket.on('trade:propose', (payload: { roomCode: string; clientId: string; proposal: import('../shared/types.js').TradeProposal }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.proposeTrade(payload.roomCode, payload.clientId, payload.proposal));
+    });
+    socket.on('trade:respond', (payload: { roomCode: string; clientId: string; tradeId: string; decision: 'accepted' | 'rejected' }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.respondToTrade(payload.roomCode, payload.clientId, payload.tradeId, payload.decision));
+    });
+    socket.on('tournament:start', (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.startTournament(payload.roomCode, payload.clientId));
+    });
+    socket.on('tournament:simulateFixture', (payload: { roomCode: string; clientId: string; fixtureId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.simulateFixture(payload.roomCode, payload.clientId, payload.fixtureId));
+    });
+    socket.on('tournament:simulateLeague', (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.simulateLeague(payload.roomCode, payload.clientId));
+    });
+    socket.on('tournament:end', (payload: { roomCode: string; clientId: string }, ack?: (res: unknown) => void) => {
+      ack?.(roomManager.endTournament(payload.roomCode, payload.clientId));
     });
 
     socket.on(

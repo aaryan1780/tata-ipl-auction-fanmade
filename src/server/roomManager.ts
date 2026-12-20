@@ -11,6 +11,8 @@ import {
 } from '../shared/auctionEngine.js';
 import { pickAIRecallCandidate, pickNextAIBidder } from '../shared/aiManager.js';
 import { FRANCHISES } from '../shared/constants.js';
+import { createTournamentState, simulateLeagueStage, simulateSingleFixture } from '../shared/tournamentEngine.js';
+import { evaluateAndApplyTrade, validateSquadLineup } from '../shared/squadValidator.js';
 import { SeededRNG } from '../shared/rng.js';
 import { createEmptySquads } from '../shared/saveSystem.js';
 import { autoBuildSquadLineup } from '../shared/squadValidator.js';
@@ -22,6 +24,9 @@ import type {
   MultiplayerParticipant,
   MultiplayerRoomState,
   Player,
+  SquadLineup,
+  TradeProposal,
+  Venue,
 } from '../shared/types.js';
 import { RoomStore } from './roomStore.js';
 
@@ -32,6 +37,7 @@ export class RoomManager {
   private readonly store: RoomStore;
   private readonly players: readonly Player[];
   private readonly playerMap: ReadonlyMap<string, Player>;
+  private readonly venues: readonly Venue[];
   private readonly rng = new SeededRNG(Date.now());
   private readonly onRoomUpdate?: (room: MultiplayerRoomState) => void;
   private readonly onRoomClosed?: (roomCode: string) => void;
@@ -42,6 +48,7 @@ export class RoomManager {
     store: RoomStore;
     players: readonly Player[];
     legacyPlayers?: readonly Player[];
+    venues?: readonly Venue[];
     onRoomUpdate?: (room: MultiplayerRoomState) => void;
     onRoomClosed?: (roomCode: string) => void;
     autoStartLoop?: boolean;
@@ -49,11 +56,16 @@ export class RoomManager {
     this.store = params.store;
     this.players = params.players;
     this.playerMap = new Map([...(params.legacyPlayers ?? []), ...params.players].map((p) => [p.id, p]));
+    this.venues = params.venues ?? [];
     this.onRoomUpdate = params.onRoomUpdate;
     this.onRoomClosed = params.onRoomClosed;
 
     // Restore persisted rooms from disk
     for (const room of this.store.loadAllRooms()) {
+      room.confirmedSquads ??= [];
+      room.trades ??= [];
+      room.tradingLocked ??= false;
+      room.tournament ??= null;
       this.rooms.set(room.roomCode, room);
     }
 
@@ -159,6 +171,10 @@ export class RoomManager {
       },
       auctionState,
       squads: createEmptySquads(),
+      confirmedSquads: [],
+      trades: [],
+      tradingLocked: false,
+      tournament: null,
       chatMessages: [],
       createdAt: now,
       updatedAt: now,
@@ -596,6 +612,145 @@ export class RoomManager {
     return { ok: true };
   }
 
+  updateSquad(roomCode: string, clientId: string, squad: SquadLineup): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room || room.auctionState.phase !== 'completed') return { ok: false, error: 'Squads are not available yet.' };
+    const participant = room.participants[clientId];
+    const franchise = participant?.franchise;
+    if (!franchise) return { ok: false, error: 'You do not manage a franchise in this room.' };
+    const rosterIds = new Set(room.auctionState.teams[franchise].roster.map((item) => item.playerId));
+    if (squad.playingXI.some((id) => !rosterIds.has(id))) return { ok: false, error: 'Lineup contains a player outside your squad.' };
+    room.squads[franchise] = squad;
+    room.confirmedSquads = room.confirmedSquads.filter((code) => code !== franchise);
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  confirmSquad(roomCode: string, clientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room || room.auctionState.phase !== 'completed') return { ok: false, error: 'Squads are not available yet.' };
+    const franchise = room.participants[clientId]?.franchise;
+    if (!franchise) return { ok: false, error: 'You do not manage a franchise in this room.' };
+    const result = validateSquadLineup(room.squads[franchise], room.auctionState.teams[franchise].roster, this.playerMap, room.config.mode);
+    if (!result.valid) return { ok: false, error: result.errors.join(' ') };
+    if (!room.confirmedSquads.includes(franchise)) room.confirmedSquads.push(franchise);
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  lockTrading(roomCode: string, clientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can lock trading.' };
+    room.tradingLocked = true;
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  proposeTrade(roomCode: string, clientId: string, offer: Omit<TradeProposal, 'id' | 'status'>): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room || room.auctionState.phase !== 'completed') return { ok: false, error: 'Trading is not available.' };
+    if (room.tradingLocked) return { ok: false, error: 'The host has locked trading.' };
+    const sender = room.participants[clientId]?.franchise;
+    if (!sender || sender !== offer.fromFranchise || sender === offer.toFranchise) return { ok: false, error: 'Invalid sending franchise.' };
+    if (room.auctionState.teams[offer.toFranchise]?.isExcluded) return { ok: false, error: 'That franchise is not active in this room.' };
+    room.trades.push({ ...offer, id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: 'pending', reason: 'Awaiting the receiving team’s decision.' });
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  respondToTrade(roomCode: string, clientId: string, tradeId: string, decision: 'accepted' | 'rejected'): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room) return { ok: false, error: 'Room not found.' };
+    const trade = room.trades.find((item) => item.id === tradeId && item.status === 'pending');
+    if (!trade) return { ok: false, error: 'This trade is no longer pending.' };
+    const receiver = room.participants[clientId]?.franchise;
+    const isHostRespondingForBot = clientId === room.hostClientId && room.auctionState.teams[trade.toFranchise].isAI;
+    if (receiver !== trade.toFranchise && !isHostRespondingForBot) return { ok: false, error: 'Only the receiving team can decide this offer.' };
+    if (decision === 'rejected') {
+      trade.status = 'rejected';
+      trade.reason = 'Declined by the receiving team.';
+      this.persistAndEmit(room);
+      return { ok: true };
+    }
+    const result = evaluateAndApplyTrade(trade, room.auctionState.teams, this.playerMap, room.config.mode);
+    if (!result.accepted || !result.updatedTeams) {
+      trade.status = 'rejected';
+      trade.reason = `Cannot complete trade: ${result.reason}`;
+      this.persistAndEmit(room);
+      return { ok: true };
+    }
+    room.auctionState = { ...room.auctionState, teams: result.updatedTeams };
+    trade.status = 'accepted';
+    trade.reason = result.reason;
+    for (const [franchise, outgoing, incoming] of [
+      [trade.fromFranchise, trade.offeredPlayerId, trade.requestedPlayerId],
+      [trade.toFranchise, trade.requestedPlayerId, trade.offeredPlayerId],
+    ] as const) {
+      const lineup = room.squads[franchise];
+      const replaced = (id: string | null) => id === outgoing ? incoming : id;
+      const playingXI = lineup.playingXI.map((id) => id === outgoing ? incoming : id).filter((id) => room.auctionState.teams[franchise].roster.some((r) => r.playerId === id));
+      room.squads[franchise] = { ...lineup, playingXI, playingSlots: lineup.playingSlots?.map((id) => id === outgoing ? incoming : id),
+        captainId: replaced(lineup.captainId), viceCaptainId: replaced(lineup.viceCaptainId), wicketkeeperId: replaced(lineup.wicketkeeperId),
+        impactPool: lineup.impactPool.filter((id) => id !== outgoing), powerplayBowlers: lineup.powerplayBowlers.filter((id) => id !== outgoing),
+        deathBowlers: lineup.deathBowlers.filter((id) => id !== outgoing), bowlingOrderPlan: lineup.bowlingOrderPlan.filter((id) => id !== outgoing) };
+    }
+    room.confirmedSquads = room.confirmedSquads.filter((code) => code !== trade.fromFranchise && code !== trade.toFranchise);
+    room.tournament = null;
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  startTournament(roomCode: string, clientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room || room.auctionState.phase !== 'completed') return { ok: false, error: 'Finish the auction before starting the season.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can start and simulate the season.' };
+    const activeCodes = FRANCHISES.filter((f) => !room.auctionState.teams[f.code].isExcluded).map((f) => f.code);
+    const unconfirmed = activeCodes.filter((code) => !room.auctionState.teams[code].isAI && !room.confirmedSquads.includes(code));
+    if (unconfirmed.length) return { ok: false, error: `Waiting for confirmed lineups: ${unconfirmed.join(', ')}.` };
+    room.tournament = createTournamentState({ id: `season_${Date.now()}`, mode: room.config.mode, seed: room.config.seed, franchises: activeCodes });
+    room.tradingLocked = true;
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  endTournament(roomCode: string, clientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room?.tournament) return { ok: false, error: 'No season is active.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can end the season.' };
+    room.tournament = null;
+    room.tradingLocked = false;
+    room.confirmedSquads = [];
+    const empty = createEmptySquads();
+    for (const franchise of FRANCHISES) {
+      const team = room.auctionState.teams[franchise.code];
+      room.squads[franchise.code] = team.isAI && !team.isExcluded
+        ? autoBuildSquadLineup(franchise.code, team.roster, this.playerMap, room.config.mode)
+        : empty[franchise.code];
+      if (team.isAI && !team.isExcluded) room.confirmedSquads.push(franchise.code);
+    }
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  simulateFixture(roomCode: string, clientId: string, fixtureId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room?.tournament) return { ok: false, error: 'No season is active.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can simulate matches.' };
+    room.tournament = simulateSingleFixture(room.tournament, fixtureId, room.squads, this.venues, this.playerMap);
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  simulateLeague(roomCode: string, clientId: string): { ok: boolean; error?: string } {
+    const room = this.getRoom(roomCode);
+    if (!room?.tournament) return { ok: false, error: 'No season is active.' };
+    if (room.hostClientId !== clientId) return { ok: false, error: 'Only the host can simulate matches.' };
+    room.tournament = simulateLeagueStage(room.tournament, room.squads, this.venues, this.playerMap);
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
   replaceDisconnectedWithAI(
     roomCode: string,
     hostClientId: string,
@@ -666,12 +821,13 @@ export class RoomManager {
   private finalizeSquads(room: MultiplayerRoomState): void {
     room.auctionState = finishAuctionAndEnsureLegalSquads(room.auctionState, this.players, this.playerMap);
     for (const f of FRANCHISES) {
-      room.squads[f.code] = autoBuildSquadLineup(
-        f.code,
-        room.auctionState.teams[f.code].roster,
-        this.playerMap,
-        room.config.mode
-      );
+      if (room.auctionState.teams[f.code].isAI && !room.auctionState.teams[f.code].isExcluded) {
+        room.squads[f.code] = autoBuildSquadLineup(f.code, room.auctionState.teams[f.code].roster, this.playerMap, room.config.mode);
+        if (!room.confirmedSquads.includes(f.code)) room.confirmedSquads.push(f.code);
+      } else {
+        room.squads[f.code] = createEmptySquads()[f.code];
+        room.confirmedSquads = room.confirmedSquads.filter((code) => code !== f.code);
+      }
     }
   }
 

@@ -7,6 +7,8 @@ import type {
   FranchiseCode,
   MultiplayerRoomState,
   MultiplayerRoomSummary,
+  SquadLineup,
+  TradeProposal,
 } from '@shared/types';
 
 function getOrCreateClientId(): string {
@@ -259,6 +261,51 @@ export function useSocketRoom() {
     return emitWithAck('room:removeBot', { roomCode: room.roomCode, clientId, franchise });
   }, [room, clientId, emitWithAck]);
 
+  const updateSquad = useCallback(async (squad: SquadLineup) => {
+    if (!room) return;
+    return emitWithAck('room:updateSquad', { roomCode: room.roomCode, clientId, squad });
+  }, [room, clientId, emitWithAck]);
+
+  const confirmSquad = useCallback(async () => {
+    if (!room) return;
+    return emitWithAck('room:confirmSquad', { roomCode: room.roomCode, clientId });
+  }, [room, clientId, emitWithAck]);
+
+  const lockTrading = useCallback(async () => {
+    if (!room) return;
+    return emitWithAck('room:lockTrading', { roomCode: room.roomCode, clientId });
+  }, [room, clientId, emitWithAck]);
+
+  const proposeTrade = useCallback(async (proposal: Omit<TradeProposal, 'id' | 'status'>) => {
+    if (!room) return;
+    return emitWithAck('trade:propose', { roomCode: room.roomCode, clientId, proposal });
+  }, [room, clientId, emitWithAck]);
+
+  const respondToTrade = useCallback(async (tradeId: string, decision: 'accepted' | 'rejected') => {
+    if (!room) return;
+    return emitWithAck('trade:respond', { roomCode: room.roomCode, clientId, tradeId, decision });
+  }, [room, clientId, emitWithAck]);
+
+  const startTournament = useCallback(async () => {
+    if (!room) return;
+    return emitWithAck('tournament:start', { roomCode: room.roomCode, clientId });
+  }, [room, clientId, emitWithAck]);
+
+  const simulateFixture = useCallback(async (fixtureId: string) => {
+    if (!room) return;
+    return emitWithAck('tournament:simulateFixture', { roomCode: room.roomCode, clientId, fixtureId });
+  }, [room, clientId, emitWithAck]);
+
+  const simulateLeague = useCallback(async () => {
+    if (!room) return;
+    return emitWithAck('tournament:simulateLeague', { roomCode: room.roomCode, clientId });
+  }, [room, clientId, emitWithAck]);
+
+  const endTournament = useCallback(async () => {
+    if (!room) return;
+    return emitWithAck('tournament:end', { roomCode: room.roomCode, clientId });
+  }, [room, clientId, emitWithAck]);
+
   return {
     clientId,
     connected,
@@ -288,5 +335,14 @@ export function useSocketRoom() {
     deleteRoom,
     kickParticipant,
     removeBot,
+    updateSquad,
+    confirmSquad,
+    lockTrading,
+    proposeTrade,
+    respondToTrade,
+    startTournament,
+    simulateFixture,
+    simulateLeague,
+    endTournament,
   };
 }

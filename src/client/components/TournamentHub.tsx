@@ -31,6 +31,7 @@ interface TournamentHubProps {
   onWatchMatch: (fixture: TournamentFixture) => void;
   onStartNewTournament: () => void;
   onEndTournament: () => void;
+  isHost?: boolean;
 }
 
 export const TournamentHub: React.FC<TournamentHubProps> = ({
@@ -42,6 +43,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
   onWatchMatch,
   onStartNewTournament,
   onEndTournament,
+  isHost = true,
 }) => {
   const [tab, setTab] = useState<'standings' | 'fixtures' | 'playoffs' | 'leaders'>(
     'standings'
@@ -88,7 +90,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {!leagueComplete ? (
+            {!leagueComplete && isHost ? (
                 <button
                   type="button"
                   onClick={onSimulateLeague}
@@ -97,7 +99,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   Simulate League Stage
                 </button>
-            ) : tournament.champion ? (
+            ) : tournament.champion && isHost ? (
               <>
                 <button
                   type="button"
@@ -114,7 +116,8 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                   End Tournament
                 </button>
               </>
-            ) : <button type="button" onClick={() => setTab('playoffs')} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Playoff Matches</button>}
+            ) : tournament.champion ? <span className="text-xs text-slate-300">Waiting for the host to manage the next season</span>
+              : <button type="button" onClick={() => setTab('playoffs')} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Playoff Matches</button>}
           </div>
         </div>
 
@@ -142,7 +145,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
         )}
       </div>
 
-      {leagueComplete && <PlayoffBracket fixtures={playoffFixtures} onSimulate={onSimulateMatch} onWatch={onWatchMatch} />}
+      {leagueComplete && <PlayoffBracket fixtures={playoffFixtures} isHost={isHost} onSimulate={onSimulateMatch} onWatch={onWatchMatch} />}
 
       {/* Navigation Tabs */}
       <div className="mt-4 flex flex-wrap gap-2">
@@ -407,21 +410,13 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                     </div>
                   ) : (
                     <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onWatchMatch(fx)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-sky-500/20 py-1.5 text-xs font-bold text-sky-300 border border-sky-400/30 hover:bg-sky-500/30"
-                      >
-                        <Play className="h-3 w-3" aria-hidden="true" />
-                        Watch Live
-                      </button>
-                      <button
+                      {isHost ? <button
                         type="button"
                         onClick={() => onSimulateMatch(fx.id)}
-                        className="flex-1 rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
                       >
-                        Quick Sim
-                      </button>
+                        <Play className="h-3 w-3" aria-hidden="true" /> Quick Sim
+                      </button> : <span className="self-center text-xs text-slate-400">Waiting for host</span>}
                     </div>
                   )}
                 </div>
@@ -480,20 +475,13 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                         </div>
                       ) : (
                         <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onWatchMatch(fx)}
-                            className="flex-1 rounded-xl bg-sky-500 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400"
-                          >
-                            Watch Playoff Live
-                          </button>
-                          <button
+                          {isHost ? <button
                             type="button"
                             onClick={() => onSimulateMatch(fx.id)}
                             className="flex-1 rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
                           >
                             Sim Match
-                          </button>
+                          </button> : <span className="self-center text-xs text-slate-400">Waiting for host</span>}
                         </div>
                       )}
                     </div>

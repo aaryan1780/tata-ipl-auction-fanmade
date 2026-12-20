@@ -692,6 +692,10 @@ export interface MultiplayerRoomState {
   participants: Record<string, MultiplayerParticipant>;
   auctionState: AuctionState;
   squads: Record<FranchiseCode, SquadLineup>;
+  confirmedSquads: FranchiseCode[];
+  trades: TradeProposal[];
+  tradingLocked: boolean;
+  tournament: TournamentState | null;
   chatMessages?: ChatMessage[];
   createdAt: string;
   updatedAt: string;

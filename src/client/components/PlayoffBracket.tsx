@@ -9,8 +9,8 @@ const stages = [
   { stage: 'final', label: 'Grand Final', route: 'Winner → Champion', teams: ['Q1 winner', 'Q2 winner'] },
 ] as const;
 
-export function PlayoffBracket({ fixtures, onSimulate, onWatch }: {
-  fixtures: TournamentFixture[]; onSimulate: (id: string) => void; onWatch: (fixture: TournamentFixture) => void;
+export function PlayoffBracket({ fixtures, onSimulate, onWatch, isHost = true }: {
+  fixtures: TournamentFixture[]; onSimulate: (id: string) => void; onWatch: (fixture: TournamentFixture) => void; isHost?: boolean;
 }) {
   const team = (code: FranchiseCode | null, placeholder: string, winner?: TournamentFixture['winner']) =>
     <div className={`bracket-team ${code && winner === code ? 'bracket-winner' : ''}`}>
@@ -35,7 +35,8 @@ export function PlayoffBracket({ fixtures, onSimulate, onWatch }: {
           {team(fixture.homeTeam, teams[0], fixture.winner)}{team(fixture.awayTeam, teams[1], fixture.winner)}
           <p>{route}</p>
           {fixture.status === 'completed' ? <button type="button" onClick={() => onWatch(fixture)}>View scorecard</button>
-            : <button type="button" disabled={!ready} onClick={() => onSimulate(fixture.id)}>{ready ? 'Simulate match' : 'Awaiting teams'}</button>}
+            : isHost ? <button type="button" disabled={!ready} onClick={() => onSimulate(fixture.id)}>{ready ? 'Simulate match' : 'Awaiting teams'}</button>
+              : <span className="text-xs text-slate-400">Waiting for host</span>}
         </article>;
       })}
     </div>

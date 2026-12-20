@@ -82,13 +82,11 @@ function buildAllAutoSquads(
   playerMap: ReadonlyMap<string, Player>
 ): Record<FranchiseCode, SquadLineup> {
   const next = {} as Record<FranchiseCode, SquadLineup>;
+  const empty = createEmptySquads();
   for (const f of FRANCHISES) {
-    next[f.code] = autoBuildSquadLineup(
-      f.code,
-      auctionState.teams[f.code].roster,
-      playerMap,
-      auctionState.config.mode
-    );
+    next[f.code] = auctionState.teams[f.code].isAI
+      ? autoBuildSquadLineup(f.code, auctionState.teams[f.code].roster, playerMap, auctionState.config.mode)
+      : empty[f.code];
   }
   return next;
 }
@@ -142,6 +140,7 @@ export const App: React.FC = () => {
   const [trades, setTrades] = useState<TradeProposal[]>(
     () => savedGame?.trades ?? []
   );
+  const [localConfirmedSquads, setLocalConfirmedSquads] = useState<FranchiseCode[]>([]);
   const [tournament, setTournament] = useState<TournamentState | null>(
     () => savedGame?.tournament ?? null
   );
@@ -292,24 +291,26 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (mp.room && mp.room.auctionState.phase === 'completed' && view === 'multiplayer') {
       setSoloAuction(mp.room.auctionState);
-      setSquads(buildAllAutoSquads(mp.room.auctionState, playerMap));
+      setSquads(mp.room.squads);
+      setTrades(mp.room.trades ?? []);
+      setTournament(mp.room.tournament ?? null);
       const myPart = mp.room.participants[mp.clientId];
       if (myPart?.franchise) {
         setUserFranchise(myPart.franchise);
       }
       setAuctionMode(mp.room.config.mode);
     }
-  }, [mp.room, mp.clientId, view, playerMap]);
+  }, [mp.room, mp.clientId, view]);
 
   useEffect(() => {
     if (!mp.room || mp.room.auctionState.phase !== 'completed' || (view !== 'squads' && view !== 'tournament')) return;
     const remote = mp.room.auctionState;
-    setSoloAuction(prev => {
-      if (!prev) return prev;
-      const teams = { ...prev.teams };
-      for (const f of FRANCHISES) teams[f.code] = { ...teams[f.code], isExcluded: remote.teams[f.code].isExcluded };
-      return { ...prev, teams };
-    });
+    setSoloAuction(remote);
+    setSquads(mp.room.squads);
+    setTrades(mp.room.trades ?? []);
+    setTournament(mp.room.tournament ?? null);
+    if (mp.room.tournament && view === 'squads') setView('tournament');
+    if (!mp.room.tournament && view === 'tournament') setView('squads');
     const assigned = mp.room.participants[mp.clientId]?.franchise;
     if (assigned) setUserFranchise(assigned);
   }, [mp.room, mp.clientId, view]);
@@ -335,6 +336,7 @@ export const App: React.FC = () => {
       setAuctionMode(mode);
       setSoloAuction(state);
       setSquads(createEmptySquads());
+      setLocalConfirmedSquads([]);
       setTrades([]);
       setTournament(null);
       setLiveMatch(null);
@@ -419,9 +421,17 @@ export const App: React.FC = () => {
     const source = isMultiplayerView && mp.room ? mp.room.auctionState : soloAuction;
     if (source) {
       setSoloAuction(source);
-      const anyEmpty = FRANCHISES.some((f) => squads[f.code].playingXI.length === 0);
-      if (anyEmpty) {
-        setSquads(buildAllAutoSquads(source, playerMap));
+      if (isMultiplayerView && mp.room) {
+        setSquads(mp.room.squads);
+        setTrades(mp.room.trades ?? []);
+      } else {
+        const missingAI = FRANCHISES.some((f) => source.teams[f.code].isAI && squads[f.code].playingXI.length === 0);
+        if (missingAI) {
+          const autoSquads = buildAllAutoSquads(source, playerMap);
+          setSquads((prev) => Object.fromEntries(FRANCHISES.map((f) => [f.code,
+            source.teams[f.code].isAI && prev[f.code].playingXI.length === 0 ? autoSquads[f.code] : prev[f.code]
+          ])) as Record<FranchiseCode, SquadLineup>);
+        }
       }
     }
     setView('squads');
@@ -498,11 +508,16 @@ export const App: React.FC = () => {
   };
 
   const handleLaunchTournament = () => {
+    if (mp.room?.auctionState.phase === 'completed') {
+      void mp.startTournament().then((result) => { if (result?.ok) setView('tournament'); });
+      return;
+    }
     if (!soloAuction || FRANCHISES.filter(f => !soloAuction.teams[f.code].isExcluded).length < 4) return;
+    if (!localConfirmedSquads.includes(userFranchise)) return;
     // Ensure all AI franchises have valid auto-built lineups
     const ensuredSquads = { ...squads };
     for (const f of FRANCHISES) {
-      if (ensuredSquads[f.code].playingXI.length === 0) {
+      if (soloAuction.teams[f.code].isAI && ensuredSquads[f.code].playingXI.length === 0) {
         ensuredSquads[f.code] = autoBuildSquadLineup(
           f.code,
           soloAuction.teams[f.code].roster,
@@ -525,10 +540,23 @@ export const App: React.FC = () => {
   };
 
   const handleEndTournament = () => {
+    if (mp.room?.auctionState.phase === 'completed') {
+      void mp.endTournament().then((result) => {
+        if (result?.ok) {
+          setLiveMatch(null);
+          setActiveFixtureId(null);
+          setConfirmEndTournamentOpen(false);
+          setInitialSquadPage('squads');
+          setView('squads');
+        }
+      });
+      return;
+    }
     setTournament(null);
     setLiveMatch(null);
     setActiveFixtureId(null);
     setSquads(createEmptySquads());
+    setLocalConfirmedSquads([]);
     setInitialSquadPage('squads');
     setConfirmEndTournamentOpen(false);
     setView('squads');
@@ -768,11 +796,32 @@ export const App: React.FC = () => {
             squads={squads}
             trades={trades}
             playerMap={playerMap}
-            onUpdateLineup={(fc, lineup) =>
-              setSquads((prev) => ({ ...prev, [fc]: lineup }))
-            }
-            onProposeTrade={handleProposeTrade}
-            onResolveTrade={handleResolveTrade}
+            onUpdateLineup={(fc, lineup) => {
+              if (mp.room?.auctionState.phase === 'completed') void mp.updateSquad(lineup);
+              else {
+                setSquads((prev) => ({ ...prev, [fc]: lineup }));
+                setLocalConfirmedSquads((prev) => prev.filter((code) => code !== fc));
+              }
+            }}
+            onConfirmSquad={(fc) => {
+              if (mp.room?.auctionState.phase === 'completed') void mp.confirmSquad();
+              else setLocalConfirmedSquads((prev) => prev.includes(fc) ? prev : [...prev, fc]);
+            }}
+            confirmedSquads={mp.room?.confirmedSquads ?? localConfirmedSquads}
+            isHost={!mp.room || mp.room.hostClientId === mp.clientId}
+            tradingLocked={mp.room?.tradingLocked ?? false}
+            onLockTrading={() => { if (mp.room) void mp.lockTrading(); }}
+            onProposeTrade={(proposal) => {
+              if (mp.room?.auctionState.phase === 'completed') {
+                void mp.proposeTrade(proposal);
+                return { accepted: true, reason: 'Trade proposal sent to the receiving team.' };
+              }
+              return handleProposeTrade(proposal);
+            }}
+            onResolveTrade={(tradeId, decision) => {
+              if (mp.room?.auctionState.phase === 'completed') void mp.respondToTrade(tradeId, decision);
+              else handleResolveTrade(tradeId, decision);
+            }}
             onSignFreeAgent={handleSignFreeAgent}
             onInspectPlayer={(p) => setInspectPlayer(p)}
             onLaunchTournament={handleLaunchTournament}
@@ -785,18 +834,15 @@ export const App: React.FC = () => {
             userFranchise={userFranchise}
             venues={venues}
             playerMap={playerMap}
-            onSimulateMatch={(fixtureId) =>
-              setTournament((prev) =>
-                prev
-                  ? simulateSingleFixture(prev, fixtureId, squads, venues, playerMap)
-                  : prev
-              )
-            }
-            onSimulateLeague={() =>
-              setTournament((prev) =>
-                prev ? simulateLeagueStage(prev, squads, venues, playerMap) : prev
-              )
-            }
+            isHost={!mp.room || mp.room.hostClientId === mp.clientId}
+            onSimulateMatch={(fixtureId) => {
+              if (mp.room?.auctionState.phase === 'completed') void mp.simulateFixture(fixtureId);
+              else setTournament((prev) => prev ? simulateSingleFixture(prev, fixtureId, squads, venues, playerMap) : prev);
+            }}
+            onSimulateLeague={() => {
+              if (mp.room?.auctionState.phase === 'completed') void mp.simulateLeague();
+              else setTournament((prev) => prev ? simulateLeagueStage(prev, squads, venues, playerMap) : prev);
+            }}
             onWatchMatch={handleWatchFixture}
             onStartNewTournament={handleLaunchTournament}
             onEndTournament={() => setConfirmEndTournamentOpen(true)}
