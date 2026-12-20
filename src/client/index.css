@@ -1433,3 +1433,68 @@ h1, h2, h3, .font-display { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, 
 .app-shell :is(.text-orange-300, .text-orange-400, .text-orange-500) { color: #72e5ce !important; }
 .app-shell :is(.bg-orange-500, .bg-orange-600) { background-color: #55e0c0 !important; color: #09202a !important; }
 .app-shell :is(.border-orange-400, .border-orange-500) { border-color: #55e0c0 !important; }
+
+/* Completed league cards show the score first and the result/action clearly. */
+.tournament-fixture-card {
+  display: flex;
+  min-width: 0;
+  min-height: 210px;
+  flex-direction: column;
+  padding: 14px;
+  border-color: #33434f;
+  border-radius: 16px;
+  background-image: radial-gradient(ellipse at 100% 0%, #ff9a2710, transparent 55%), linear-gradient(145deg, #151d27, #10171f 75%);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.tournament-fixture-card:hover { transform: translateY(-2px); border-color: #4e6974; box-shadow: 0 12px 26px #0003; }
+.tournament-fixture-card.fixture-user-match { border-color: #3a7d85; box-shadow: inset 3px 0 #55e0c0; }
+.fixture-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #91a2b3; font-size: 11px; }
+.fixture-match-number { color: #c3d0da; font-weight: 800; letter-spacing: .035em; }
+.fixture-card-teams { display: grid; gap: 8px; margin: 16px 0; }
+.fixture-card-team { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; padding: 9px 10px; border: 1px solid #2b3945; border-radius: 11px; background: #17212b; color: #e6edf4; }
+.fixture-card-team > span { overflow: hidden; font-size: 14px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.fixture-card-team > strong { color: #b8c7d5; font: 750 13px/1 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
+.fixture-card-team.fixture-winner { border-color: #347760; background: linear-gradient(105deg, #17352e, #17252c); color: #8de7c2; }
+.fixture-card-team.fixture-winner > strong { color: #8de7c2; }
+.fixture-card-team-away { grid-template-columns: auto minmax(0, 1fr) 26px; }
+.fixture-card-team-away > span { text-align: right; }
+.fixture-card-footer { display: flex; align-items: center; flex: 1; border-top: 1px solid #2a3741; padding-top: 11px; }
+.fixture-result-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.fixture-result-text { min-width: 0; color: #f2c969; font-size: 12px; font-weight: 750; line-height: 1.4; }
+.fixture-scorecard-button, .fixture-sim-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto; min-height: 34px; padding: 7px 11px; border: 1px solid #395662; border-radius: 9px; background: #1b2e38; color: #75e4cf; font-size: 11px; font-weight: 800; transition: background .15s ease, border-color .15s ease; }
+.fixture-scorecard-button:hover, .fixture-sim-button:hover { border-color: #64dfcb; background: #21404a; }
+.fixture-scorecard-button > span { font-size: 18px; line-height: .7; }
+.fixture-action-row { display: flex; width: 100%; }
+.fixture-sim-button { flex: 1; }
+
+/* Squad roster entries become compact player cards with a clear OVR and XI state. */
+.lineup-roster-list { gap: 8px; padding: 2px; }
+.lineup-roster-row {
+  min-height: 76px;
+  gap: 11px;
+  padding: 9px 11px;
+  border-color: #304652;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #172c36, #14222c);
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.lineup-roster-row:hover { transform: translateY(-1px); border-color: #58bba9; box-shadow: 0 7px 18px #0002; }
+.lineup-roster-row:active { cursor: grabbing; }
+.lineup-roster-row img, .lineup-roster-row .player-portrait { width: 48px; height: 56px; flex: 0 0 auto; border: 1px solid #40515d; border-radius: 9px; object-fit: cover; }
+.lineup-roster-player-info { gap: 2px; }
+.lineup-roster-row .lineup-roster-player-info strong { font-size: 14px; line-height: 1.2; }
+.lineup-roster-player-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lineup-roster-row .lineup-roster-price { color: #73dfc7; font-size: 11px; }
+.lineup-roster-ovr { display: grid; flex: 0 0 44px; justify-items: center; padding: 6px 4px; border: 1px solid #66874c; border-radius: 9px; background: #22372c; color: #d5ed84; font-size: 18px; line-height: 1; }
+.lineup-roster-ovr small { margin-top: 3px; color: #c3db83; font-size: 9px; font-weight: 850; letter-spacing: .04em; }
+.lineup-roster-row .lineup-roster-xi { flex: 0 0 auto; padding: 5px 7px; border: 1px solid #317968; border-radius: 999px; background: #15392f; color: #75e3bf; font-size: 9px; font-weight: 850; }
+@media (max-width: 520px) {
+  .tournament-fixture-card { min-height: 190px; padding: 12px; }
+  .fixture-card-teams { margin: 12px 0; }
+  .fixture-result-row { align-items: flex-start; flex-direction: column; }
+  .fixture-scorecard-button { width: 100%; }
+  .lineup-roster-row { gap: 8px; padding: 8px; }
+  .lineup-roster-row img, .lineup-roster-row .player-portrait { width: 42px; height: 50px; }
+  .lineup-roster-row .lineup-roster-player-info strong { font-size: 12px; }
+  .lineup-roster-row .lineup-roster-xi { padding: 4px 5px; font-size: 8px; }
+}

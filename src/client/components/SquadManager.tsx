@@ -204,8 +204,10 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
             return <div key={p.id} className="lineup-roster-row" draggable={isEditable}
               onDragStart={e => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }}>
               <PlayerPortrait player={p} />
-              <span><strong>{p.name}</strong><small>{p.role} · {formatCurrencyLakhs(item.purchasePriceLakhs)}</small></span>
-              <b>{p.derivedRatings.overall}</b>{xiSet.has(p.id) && <small>XI</small>}
+              <span className="lineup-roster-player-info"><strong>{p.name}</strong><small>{p.role} · {p.country}</small>
+                <small className="lineup-roster-price">Bought for {formatCurrencyLakhs(item.purchasePriceLakhs)}</small></span>
+              <b className="lineup-roster-ovr">{p.derivedRatings.overall}<small>OVR</small></b>
+              {xiSet.has(p.id) && <small className="lineup-roster-xi">Playing XI</small>}
             </div>;
           })}</div>
         </section>

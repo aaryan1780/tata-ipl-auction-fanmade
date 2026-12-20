@@ -362,58 +362,64 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredLeague.map((fx) => (
+            {filteredLeague.map((fx) => {
+              const match = fx.matchState;
+              const homeInnings = match?.innings1.battingTeam === fx.homeTeam ? match.innings1
+                : match?.innings2?.battingTeam === fx.homeTeam ? match.innings2 : null;
+              const awayInnings = match?.innings1.battingTeam === fx.awayTeam ? match.innings1
+                : match?.innings2?.battingTeam === fx.awayTeam ? match.innings2 : null;
+              const scoreText = (innings: typeof homeInnings) => innings
+                ? `${innings.totalRuns}/${innings.wickets} (${Math.floor(innings.legalBalls / 6)}.${innings.legalBalls % 6})`
+                : '—';
+              return (
               <div
                 key={fx.id}
-                className={`broadcast-card rounded-2xl p-4 ${
+                className={`broadcast-card tournament-fixture-card rounded-2xl p-4 ${
                   fx.homeTeam === userFranchise || fx.awayTeam === userFranchise
-                    ? 'border-sky-400/40'
+                    ? 'fixture-user-match'
                     : ''
-                }`}
+                } ${fx.status === 'completed' ? 'fixture-completed' : 'fixture-upcoming'}`}
               >
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
-                  <span>
+                <div className="fixture-card-meta">
+                  <span className="fixture-match-number">
                     Match {fx.matchNumber} • Round {fx.round}
                   </span>
-                  <span>{venueMap.get(fx.venueId)?.city}</span>
+                  <span>{venueMap.get(fx.venueId)?.city ?? 'League match'}</span>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="fixture-card-teams">
+                  <div className={`fixture-card-team ${fx.winner === fx.homeTeam ? 'fixture-winner' : ''}`}>
                     {fx.homeTeam && <TeamBadge franchise={fx.homeTeam} size="sm" />}
-                    <span className="font-display text-lg font-bold text-white">
-                      {fx.homeTeam}
-                    </span>
+                    <span>{fx.homeTeam}</span>
+                    <strong>{scoreText(homeInnings)}</strong>
                   </div>
-                  <span className="text-xs font-bold text-slate-500">VS</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-display text-lg font-bold text-white">
-                      {fx.awayTeam}
-                    </span>
+                  <div className={`fixture-card-team fixture-card-team-away ${fx.winner === fx.awayTeam ? 'fixture-winner' : ''}`}>
+                    <strong>{scoreText(awayInnings)}</strong>
+                    <span>{fx.awayTeam}</span>
                     {fx.awayTeam && <TeamBadge franchise={fx.awayTeam} size="sm" />}
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-slate-800 pt-2.5">
+                <div className="fixture-card-footer">
                   {fx.status === 'completed' ? (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-emerald-300">
-                        {fx.resultSummary}
+                    <div className="fixture-result-row">
+                      <span className="fixture-result-text">
+                        {fx.resultSummary || 'Match completed'}
                       </span>
                       <button
                         type="button"
                         onClick={() => onWatchMatch(fx)}
-                        className="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-slate-700"
+                        className="fixture-scorecard-button"
                       >
-                        Scorecard
+                        Scorecard <span aria-hidden="true">›</span>
                       </button>
                     </div>
                   ) : (
-                    <div className="flex gap-2">
+                    <div className="fixture-action-row">
                       {isHost ? <button
                         type="button"
                         onClick={() => onSimulateMatch(fx.id)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                        className="fixture-sim-button"
                       >
                         <Play className="h-3 w-3" aria-hidden="true" /> Quick Sim
                       </button> : <span className="self-center text-xs text-slate-400">Waiting for host</span>}
@@ -421,7 +427,8 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
