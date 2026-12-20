@@ -507,10 +507,12 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         clientId={clientId} onKick={onKickParticipant} onRemoveBot={onRemoveBot}
         onSettings={onSettings} onTimer={onTimer} onEnd={onEnd} onClose={() => setSettingsOpen(false)} />}
       {/* Top Broadcast Bar */}
-      {auctionState.phase === 'sold_reveal' && auctionState.lastResolution && (
+      {(auctionState.phase === 'sold_reveal' || auctionState.phase === 'unsold_reveal') && auctionState.lastResolution && (
         <SoldCelebration key={auctionState.lastResolution.timestamp}
           resolution={auctionState.lastResolution}
-          player={playerMap.get(auctionState.lastResolution.playerId)} />
+          player={playerMap.get(auctionState.lastResolution.playerId)}
+          isHost={isHost}
+          onAdvance={onAdvanceLot} />
       )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
@@ -692,29 +694,6 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               : undefined
           }
         >
-          {/* Keep the unsold prompt in the bidding panel. Sold details live in the single celebration overlay above. */}
-          {auctionState.phase === 'unsold_reveal' && auctionState.lastResolution && (
-              <div className="animate-gavel mb-5 flex flex-col items-center justify-center rounded-2xl border-2 border-amber-400/60 bg-slate-950/95 p-6 text-center shadow-2xl">
-                <span className="rounded-full bg-rose-500/20 px-4 py-1 font-display text-sm font-bold uppercase tracking-widest text-rose-300 border border-rose-400/40">
-                  UNSOLD
-                </span>
-                <div className="mt-2 font-display text-2xl font-bold text-white">
-                  {auctionState.lastResolution.playerName}
-                </div>
-                <p className="mt-1 text-xs text-slate-400">Added to the Accelerated Unsold Recall Pool</p>
-
-                {isHost && (
-                  <button
-                    type="button"
-                    onClick={onAdvanceLot}
-                    className="mt-4 rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
-                  >
-                    Next Player →
-                  </button>
-                )}
-              </div>
-          )}
-
           {activePlayer ? (
             <>
               <div className="arena-player-card">

@@ -172,6 +172,18 @@ dialog::backdrop {
 .sold-celebration-card p { color: #c5d0df; font-size: 13px; }
 .sold-winner { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 9px; color: #e8edf5; }
 .sold-price { color: #ff8b32; font-size: 24px; font-weight: 850; }
+.unsold-celebration { background: radial-gradient(ellipse at center, #351b2840, #090d167e 68%, #090d16aa); }
+.unsold-celebration .sold-celebration-card { background: linear-gradient(145deg,#271c29,#171b24 65%,#191923); box-shadow: 0 0 48px #f05b9d20, 0 12px 40px #0008; }
+.unsold-kicker { color: #ff8da4; }
+.resolution-player-details { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto 4px; }
+.resolution-player-details .player-portrait-wrap .arena-portrait { width: 58px; height: 66px; flex: 0 0 58px; border-radius: 10px; font-size: 20px; }
+.resolution-player-details > div { text-align: left; }
+.resolution-player-details span { color: #a9b7c9; font-size: 12px; }
+.resolution-player-details span strong { color: #fff; }
+.unsold-summary { color: #c5d0df; font-size: 13px; margin-top: 10px; }
+.unsold-price { color: #ff9b45; font-size: 16px; margin-top: 5px; }
+.sold-advance-button { pointer-events: auto; margin-top: 14px; padding: 9px 18px; border: 0; border-radius: 10px; background: #ff9b19; color: #111827; font-weight: 800; cursor: pointer; }
+.sold-advance-button:hover { background: #ffb12f; }
 .auction-notice-toast { position: fixed; z-index: 95; top: 78px; left: 50%; width: min(560px, calc(100vw - 24px)); transform: translateX(-50%); padding: 10px 16px; border: 1px solid #fb7185aa; border-radius: 11px; background: #421b27ed; color: #ffe4e8; box-shadow: 0 10px 32px #0008; text-align: center; font-size: 13px; font-weight: 700; pointer-events: none; animation: auction-toast-in .16s ease-out both; }
 @keyframes auction-toast-in { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
