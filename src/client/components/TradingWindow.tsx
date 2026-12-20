@@ -103,7 +103,8 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
           <button type="button" key={f.code} aria-pressed={target === f.code}
             className={target === f.code ? 'selected' : ''}
           onClick={() => { setTarget(f.code); setRequest(''); }}>
-            <TeamBadge franchise={f.code} size="sm" /><span><strong>{f.code}</strong><small>{f.name}</small></span>
+            <TeamBadge franchise={f.code} size="sm" /><span><strong>{f.code}</strong><small>{f.name}</small><small className="trade-team-player-count">{options(f.code).length} players available</small></span>
+            {target === f.code && <Check className="trade-team-selected-check" size={16} aria-hidden="true" />}
           </button>)}</div> : <p className="trade-no-opponents">{allowBotTargets ? 'No other active teams are currently available.' : 'No other player-managed teams are currently available in this room.'}</p>}
       </section>
       {target && <div className="trade-route-card"><div><TeamBadge franchise={user} size="sm" /><span><small>Your franchise</small><strong>{FRANCHISE_MAP[user].name}</strong></span></div>

@@ -1288,6 +1288,124 @@ h1, h2, h3, .font-display { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, 
 .app-shell .lineup-slot, .app-shell .lineup-roster-row, .app-shell .slot-picker-list > div { background: #142e38; border-color: #31515c; }
 .app-shell .lineup-slot button, .app-shell .lineup-roster-header button,
 .app-shell .slot-picker button { color: #78e5ce; background: #183a42; border-color: #3b6567; }
+
+/* Trade offer composer: keep the team route and both sides of the swap easy to scan. */
+.trade-dialog {
+  width: min(1040px, calc(100vw - 32px));
+  max-height: min(92dvh, 900px);
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid #3b5963;
+  border-radius: 20px;
+  background-color: #101d27;
+  box-shadow: 0 28px 90px #0009, 0 0 0 1px #55e0c012;
+}
+.trade-dialog > header {
+  position: sticky;
+  z-index: 5;
+  top: calc(-1 * clamp(16px, 2.2vw, 24px));
+  margin: calc(-1 * clamp(16px, 2.2vw, 24px)) calc(-1 * clamp(16px, 2.2vw, 24px)) 18px;
+  padding: 16px clamp(16px, 2.2vw, 24px);
+  border-bottom: 1px solid #29414b;
+  background: linear-gradient(110deg, #15323c, #142631 70%, #28251e);
+}
+.trade-dialog > header h2 { text-transform: uppercase; letter-spacing: .025em; }
+.trade-dialog > header h2 svg { color: #72e6ce; }
+.trade-opponent-picker {
+  margin: 0 0 13px;
+  padding: 15px;
+  border-color: #344e58;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #142731, #111b24);
+}
+.trade-picker-heading { margin-bottom: 12px; }
+.trade-picker-heading strong { font-size: 15px; }
+.trade-picker-heading small { font-size: 12px; }
+.trade-opponent-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 9px; }
+.trade-opponent-grid button {
+  min-height: 74px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #18242e;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.trade-opponent-grid button:hover { transform: translateY(-1px); }
+.trade-opponent-grid button.selected {
+  border-color: #ff9a27;
+  background: linear-gradient(115deg, #38291f, #28262a);
+  box-shadow: inset 0 0 0 1px #ff9a2740, 0 5px 18px #ff8a1917;
+}
+.trade-opponent-grid button > span { flex: 1; gap: 2px; }
+.trade-opponent-grid button strong { font-size: 14px; }
+.trade-opponent-grid button small { font-size: 11px; }
+.trade-opponent-grid button .trade-team-player-count { color: #74d9c3; font-size: 10px; }
+.trade-team-selected-check { flex: 0 0 auto; color: #75e7c8; }
+.trade-route-card {
+  min-height: 78px;
+  margin-bottom: 14px;
+  padding: 13px 16px;
+  border-radius: 13px;
+}
+.trade-route-card > div { gap: 10px; }
+.trade-route-card > div > span { gap: 3px; }
+.trade-route-card small { font-size: 10px; }
+.trade-route-card strong { font-size: 13px; }
+.trade-route-card > svg { flex: 0 0 auto; width: 38px; height: 38px; padding: 9px; border: 1px solid #3b5963; border-radius: 50%; color: #ff9a27; background: #172832; }
+.trade-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.trade-player-picker {
+  padding: 15px;
+  border-color: #344d58;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #16242e, #111b24);
+}
+.trade-player-picker-heading { margin-bottom: 11px; }
+.trade-player-picker-heading strong { font-size: 15px; }
+.trade-player-picker-heading small { font-size: 12px; }
+.trade-player-select { min-height: 56px; padding: 12px 14px; border-color: #405a66; border-radius: 11px; font-size: 15px; }
+.trade-player-options p { margin-top: 9px; font-size: 11px; }
+.trade-player-menu {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 7px) 0 auto;
+  margin: 0;
+  border-color: #45636b;
+  background: #0d1921;
+  box-shadow: 0 18px 42px #0009;
+}
+.trade-player-results { max-height: min(300px, 38dvh); }
+.trade-player-results > button { min-height: 58px; padding: 9px; }
+.trade-player-results .player-portrait-wrap .arena-portrait { width: 40px; height: 46px; }
+.trade-player-results strong { font-size: 13px; }
+.trade-player-results button small { font-size: 11px; }
+.trade-player-results button > b { min-width: 42px; padding: 4px; border: 1px solid #57713e; border-radius: 8px; background: #1c3026; }
+.trade-selected-player { min-height: 64px; padding: 9px; border-color: #3c5b64; border-radius: 10px; background: #1a2c35; }
+.trade-selected-player img, .trade-selected-player .player-portrait { width: 44px; height: 50px; }
+.trade-selected-player strong { font-size: 14px; }
+.trade-selected-player small { font-size: 11px; }
+.trade-selected-player button { padding: 7px 10px; font-size: 11px; }
+.trade-cash { margin-top: 14px; padding: 15px; border-color: #344d58; border-radius: 14px; background: linear-gradient(130deg, #1a2931, #17212a); }
+.trade-cash label { font-size: 13px; }
+.trade-cash label strong { color: #75e4ca; font-size: 16px; }
+.trade-cash input { margin: 14px 0 8px; accent-color: #ff8b17; }
+.trade-cash > div { font-size: 11px; }
+.trade-dialog footer {
+  bottom: calc(-1 * clamp(16px, 2.2vw, 24px));
+  margin: 18px calc(-1 * clamp(16px, 2.2vw, 24px)) calc(-1 * clamp(16px, 2.2vw, 24px));
+  padding: 14px clamp(16px, 2.2vw, 24px);
+  background: #12232c;
+}
+.trade-dialog footer button { min-height: 44px; padding: 10px 16px; border-radius: 10px; }
+.trade-dialog footer .trade-primary { min-width: 190px; justify-content: center; }
+@media (max-width: 700px) {
+  .trade-dialog { width: calc(100vw - 16px); max-height: 96dvh; padding: 13px; border-radius: 15px; }
+  .trade-dialog > header { top: -13px; margin: -13px -13px 13px; padding: 12px 13px; }
+  .trade-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .trade-picker-heading { align-items: flex-start; }
+  .trade-opponent-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+  .trade-route-card { padding: 10px; }
+  .trade-route-card strong { max-width: 34vw; }
+  .trade-dialog footer { bottom: -13px; margin: 13px -13px -13px; padding: 10px 13px; }
+  .trade-dialog footer button { flex: 1; justify-content: center; min-width: 0; }
+}
 .app-shell .playoff-bracket { background: #102630; border-color: #31515d; }
 .app-shell .bracket-card { background: #17313b; border-color: #365866; }
 .app-shell .bracket-final { border-color: #87b96a; }
