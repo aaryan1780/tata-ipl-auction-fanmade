@@ -21,10 +21,11 @@ export function PlayoffBracket({ fixtures, onSimulate, onWatch, isHost = true }:
     <header><div><p>IPL playoff format</p><h2>Playoff bracket</h2></div><span>Top four qualified</span></header>
     <div className="bracket-grid">
       <svg className="bracket-lines" viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M299 75 H675 V180 H701" className="bracket-direct" />
-        <path d="M299 94 H322 V264 H350" />
-        <path d="M299 286 H350" />
-        <path d="M649 275 H678 V200 H701" className="bracket-direct" />
+        <defs><marker id="bracket-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" /></marker></defs>
+        <path d="M299 75 H675 V180 H701" className="bracket-direct bracket-flow" markerEnd="url(#bracket-arrow)" />
+        <path d="M299 94 H322 V264 H350" className="bracket-flow" markerEnd="url(#bracket-arrow)" />
+        <path d="M299 286 H350" className="bracket-flow" markerEnd="url(#bracket-arrow)" />
+        <path d="M649 275 H678 V200 H701" className="bracket-direct bracket-flow" markerEnd="url(#bracket-arrow)" />
       </svg>
       {stages.map(({ stage, label, route, teams }) => {
         const fixture = fixtures.find(f => f.stage === stage);
