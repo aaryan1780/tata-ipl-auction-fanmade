@@ -106,6 +106,8 @@ export const App: React.FC = () => {
   );
 
   const [view, setView] = useState<AppView>('menu');
+  const [initialSquadPage, setInitialSquadPage] = useState<'trading' | 'squads'>('trading');
+  const [confirmEndTournamentOpen, setConfirmEndTournamentOpen] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0, left: 0 }); }, [view]);
   const [managerName, setManagerName] = useState<string>(
     () => savedGame?.managerName ?? 'Team Director'
@@ -505,6 +507,16 @@ export const App: React.FC = () => {
     setView('tournament');
   };
 
+  const handleEndTournament = () => {
+    setTournament(null);
+    setLiveMatch(null);
+    setActiveFixtureId(null);
+    setSquads(createEmptySquads());
+    setInitialSquadPage('squads');
+    setConfirmEndTournamentOpen(false);
+    setView('squads');
+  };
+
   const handleWatchFixture = (fixture: TournamentFixture) => {
     if (!fixture.homeTeam || !fixture.awayTeam) return;
     if (fixture.matchState) {
@@ -733,6 +745,7 @@ export const App: React.FC = () => {
           <div className="post-room-controls" role="status">You are spectating. A team will be assigned when a bot seat becomes available.</div>}
         {view === 'squads' && soloAuction && (!mp.room || Boolean(mp.room.participants[mp.clientId]?.franchise)) && (
           <SquadManager
+            initialPage={initialSquadPage}
             auctionState={soloAuction}
             userFranchise={userFranchise}
             squads={squads}
@@ -768,6 +781,7 @@ export const App: React.FC = () => {
             }
             onWatchMatch={handleWatchFixture}
             onStartNewTournament={handleLaunchTournament}
+            onEndTournament={() => setConfirmEndTournamentOpen(true)}
           />
         )}
 
@@ -856,6 +870,16 @@ export const App: React.FC = () => {
         destructive
         onConfirm={handleResetSaveConfirmed}
         onCancel={() => setConfirmResetOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmEndTournamentOpen}
+        title="End Tournament and Build a New XI?"
+        message="This will close the completed season and clear its fixtures, results, and awards. Your auction purchases stay. You’ll return to squad setup with a blank Playing XI to build for the next season."
+        confirmLabel="End Tournament"
+        destructive
+        onConfirm={handleEndTournament}
+        onCancel={() => setConfirmEndTournamentOpen(false)}
       />
 
       <ConfirmDialog

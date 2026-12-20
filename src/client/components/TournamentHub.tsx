@@ -30,6 +30,7 @@ interface TournamentHubProps {
   onSimulateLeague: () => void;
   onWatchMatch: (fixture: TournamentFixture) => void;
   onStartNewTournament: () => void;
+  onEndTournament: () => void;
 }
 
 export const TournamentHub: React.FC<TournamentHubProps> = ({
@@ -40,6 +41,7 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
   onSimulateLeague,
   onWatchMatch,
   onStartNewTournament,
+  onEndTournament,
 }) => {
   const [tab, setTab] = useState<'standings' | 'fixtures' | 'playoffs' | 'leaders'>(
     'standings'
@@ -96,13 +98,22 @@ export const TournamentHub: React.FC<TournamentHubProps> = ({
                   Simulate League Stage
                 </button>
             ) : tournament.champion ? (
-              <button
-                type="button"
-                onClick={onStartNewTournament}
-                className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
-              >
-                Start New Season
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onStartNewTournament}
+                  className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                >
+                  Start New Season
+                </button>
+                <button
+                  type="button"
+                  onClick={onEndTournament}
+                  className="rounded-xl border border-rose-400/50 bg-rose-500/10 px-5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/20"
+                >
+                  End Tournament
+                </button>
+              </>
             ) : <button type="button" onClick={() => setTab('playoffs')} className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Playoff Matches</button>}
           </div>
         </div>

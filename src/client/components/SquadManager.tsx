@@ -41,6 +41,7 @@ interface SquadManagerProps {
   onInspectPlayer: (player: Player) => void;
   onSignFreeAgent: (playerId: string) => string;
   onLaunchTournament: () => void;
+  initialPage?: 'trading' | 'squads' | 'players';
 }
 
 export const SquadManager: React.FC<SquadManagerProps> = ({
@@ -54,9 +55,10 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
   onInspectPlayer,
   onSignFreeAgent,
   onLaunchTournament,
+  initialPage = 'trading',
 }) => {
   const [selectedFranchise, setSelectedFranchise] = useState<FranchiseCode>(userFranchise);
-  const [page, setPage] = useState<'trading' | 'squads' | 'players'>('trading');
+  const [page, setPage] = useState<'trading' | 'squads' | 'players'>(initialPage);
   const [locked, setLocked] = useState(false);
 
   const activeTeamCount = FRANCHISES.filter(f => !auctionState.teams[f.code].isExcluded).length;
