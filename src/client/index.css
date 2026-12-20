@@ -657,7 +657,7 @@ dialog::backdrop {
 @media (max-width: 600px) { .list-pool-cards { grid-template-columns: 1fr; } }
 @media (max-width: 767px) {
   .site-header { height: 54px; }
-  .site-header > div { padding-inline: 14px; }
+  .site-header > div { padding-inline: 10px; gap: 8px; }
   .nav-menu-toggle { display: inline-flex; }
   .site-header > div > div:last-child > span, .site-header > div > div:last-child > button:not(.nav-play):not(.nav-menu-toggle) { display: none; }
   .home-landing { padding: 30px 16px 18px; }
@@ -668,6 +668,27 @@ dialog::backdrop {
   .home-console .home-intro, .home-console .home-setup, .home-console .home-formats, .home-console .home-links { padding-inline: 14px; }
   .home-console .home-setup { grid-template-columns: 1fr; }
   .home-console .home-modes { grid-template-columns: 1fr; }
+}
+
+/* Keep the auction readable on compact phones and avoid horizontal page overflow. */
+@media (max-width: 480px) {
+  html, body, #root { max-width: 100%; }
+  body { overflow-x: hidden; }
+  .arena-stage { padding: 12px; }
+  .arena-player-header { gap: 10px; align-items: flex-start; }
+  .arena-portrait { width: clamp(54px, 17vw, 72px); border-radius: 10px; }
+  .arena-player-name { font-size: clamp(21px, 7vw, 30px); }
+  .arena-player-title { flex-wrap: wrap; gap: 7px; }
+  .arena-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .arena-section-title span { float: none; display: block; margin-top: 3px; }
+  .arena-next { gap: 8px; }
+  .arena-next strong { font-size: 18px; }
+  .arena-bid-button { padding: 13px 9px; font-size: 17px; }
+  .unsold-inline-reveal { min-height: 170px; padding: 18px 12px; border-radius: 18px; }
+  .arena-clubs, .arena-activity { padding-inline: 10px; }
+  .trading-layout { gap: 10px; }
+  .trade-dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); padding: 14px; }
+  .trade-opponent-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 .arena-brand { font-size: 22px; line-height: 1; font-weight: 900; letter-spacing: -.09em; color: #ff6b1a; }
 .arena-brand span { color: #fff; }
