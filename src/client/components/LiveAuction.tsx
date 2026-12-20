@@ -507,12 +507,10 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         clientId={clientId} onKick={onKickParticipant} onRemoveBot={onRemoveBot}
         onSettings={onSettings} onTimer={onTimer} onEnd={onEnd} onClose={() => setSettingsOpen(false)} />}
       {/* Top Broadcast Bar */}
-      {(auctionState.phase === 'sold_reveal' || auctionState.phase === 'unsold_reveal') && auctionState.lastResolution && (
+      {auctionState.phase === 'sold_reveal' && auctionState.lastResolution && (
         <SoldCelebration key={auctionState.lastResolution.timestamp}
           resolution={auctionState.lastResolution}
-          player={playerMap.get(auctionState.lastResolution.playerId)}
-          isHost={isHost}
-          onAdvance={onAdvanceLot} />
+          player={playerMap.get(auctionState.lastResolution.playerId)} />
       )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
@@ -694,6 +692,14 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               : undefined
           }
         >
+          {auctionState.phase === 'unsold_reveal' && auctionState.lastResolution && (
+            <div className="unsold-inline-reveal" role="status" aria-live="polite">
+              <span className="unsold-inline-label">UNSOLD</span>
+              <strong>{auctionState.lastResolution.playerName}</strong>
+              <p>Added to the Accelerated Unsold Recall Pool</p>
+              {isHost && <button type="button" onClick={onAdvanceLot}>Next Player →</button>}
+            </div>
+          )}
           {activePlayer ? (
             <>
               <div className="arena-player-card">
@@ -800,7 +806,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               </div>
 
               {/* Budget Guard Helper */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="arena-budget-helper mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span>
                   Your Purse:{' '}
                   <strong className="font-mono-num text-amber-300">
@@ -811,9 +817,9 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                     {formatCurrencyLakhs(maxAllowed)}
                   </strong>
                 </span>
-                {!bidCheck.allowed && bidCheck.reason && (
-                  <span className="text-amber-400">{bidCheck.reason}</span>
-                )}
+                <span className={`arena-bid-hint ${!bidCheck.allowed && bidCheck.reason ? 'is-visible' : ''}`} aria-live="polite">
+                  {!bidCheck.allowed ? bidCheck.reason : ''}
+                </span>
               </div>
             </>
           ) : (
