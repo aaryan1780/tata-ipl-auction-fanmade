@@ -48,6 +48,7 @@ interface SquadManagerProps {
   tradingLocked?: boolean;
   onConfirmSquad?: (franchise: FranchiseCode) => void;
   onLockTrading?: () => void;
+  allowBotTradeTargets?: boolean;
 }
 
 export const SquadManager: React.FC<SquadManagerProps> = ({
@@ -68,6 +69,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
   tradingLocked = false,
   onConfirmSquad,
   onLockTrading,
+  allowBotTradeTargets = true,
 }) => {
   const [selectedFranchise, setSelectedFranchise] = useState<FranchiseCode>(userFranchise);
   const [page, setPage] = useState<'trading' | 'squads' | 'players'>(initialPage);
@@ -122,7 +124,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
       {page === 'trading' && <TradingWindow auction={auctionState} user={userFranchise} players={playerMap} trades={trades}
         onResolveTrade={onResolveTrade}
         onSignFreeAgent={onSignFreeAgent} onInspect={onInspectPlayer}
-        locked={locked} isHost={isHost} onLock={() => onLockTrading ? onLockTrading() : setSoloLocked(true)} onSquads={() => setPage('squads')} onTrade={onProposeTrade} />}
+        locked={locked} isHost={isHost} allowBotTargets={allowBotTradeTargets} onLock={() => onLockTrading ? onLockTrading() : setSoloLocked(true)} onSquads={() => setPage('squads')} onTrade={onProposeTrade} />}
       {page === 'players' && <div className="inventory-grid">{userRosterPlayersForDisplay(auctionState, userFranchise, playerMap).map(p =>
         <button type="button" key={p.id} className="inventory-card" onClick={() => onInspectPlayer(p)}><PlayerPortrait player={p} />
           <strong>{p.name}</strong><small>{p.role}</small></button>)}</div>}

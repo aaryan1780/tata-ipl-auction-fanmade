@@ -490,3 +490,35 @@ export function evaluateAndApplyTrade(
     },
   };
 }
+
+/** Bot managers compare the complete receiving roster, role coverage, and cash before answering. */
+export function evaluateBotTradeDecision(
+  proposal: TradeProposal,
+  teams: Record<FranchiseCode, AuctionTeamState>,
+  playerMap: ReadonlyMap<string, Player>,
+  mode: AuctionMode
+): { accepted: boolean; reason: string; updatedTeams?: Record<FranchiseCode, AuctionTeamState> } {
+  const legal = evaluateAndApplyTrade(proposal, teams, playerMap, mode);
+  if (!legal.accepted || !legal.updatedTeams) return legal;
+  const receivingTeam = teams[proposal.toFranchise];
+  const originalRoster = receivingTeam.roster.map((item) => playerMap.get(item.playerId)).filter((p): p is Player => Boolean(p));
+  const revisedRoster = legal.updatedTeams[proposal.toFranchise].roster.map((item) => playerMap.get(item.playerId)).filter((p): p is Player => Boolean(p));
+  const rules = AUCTION_MODE_RULES[mode];
+  const minBowlers = Math.ceil(rules.matchOvers / rules.maxOversPerBowler);
+  const rosterValue = (players: Player[]) => {
+    const batters = [...players].sort((a, b) => b.derivedRatings.batting - a.derivedRatings.batting).slice(0, Math.min(6, players.length));
+    const bowlers = players.filter(isViableBowler).sort((a, b) => b.derivedRatings.bowling - a.derivedRatings.bowling).slice(0, 5);
+    const batting = batters.reduce((sum, player) => sum + player.derivedRatings.batting, 0) / Math.max(1, batters.length);
+    const bowling = bowlers.reduce((sum, player) => sum + player.derivedRatings.bowling, 0) / Math.max(1, bowlers.length);
+    const fielding = players.reduce((sum, player) => sum + player.derivedRatings.fielding, 0) / Math.max(1, players.length);
+    const keeperCoverage = players.some((player) => player.isWicketkeeper) ? 2.5 : 0;
+    const bowlingCoverage = Math.min(minBowlers, bowlers.length) * 0.65;
+    return batting * 0.48 + bowling * 0.44 + fielding * 0.08 + keeperCoverage + bowlingCoverage;
+  };
+  const ratingChange = rosterValue(revisedRoster) - rosterValue(originalRoster) + proposal.cashAdjustmentLakhs / 150;
+  const roundedChange = Math.round(ratingChange * 10) / 10;
+  if (ratingChange < -0.75) {
+    return { accepted: false, reason: `Bot manager declined: this offer weakens their squad balance by about ${Math.abs(roundedChange)} points after cash and role coverage.` };
+  }
+  return { ...legal, reason: `Bot manager accepted: the player swap, squad balance, and ₹${(proposal.cashAdjustmentLakhs / 100).toFixed(2)} Cr cash adjustment are reasonable (${roundedChange >= 0 ? '+' : ''}${roundedChange} squad points).` };
+}

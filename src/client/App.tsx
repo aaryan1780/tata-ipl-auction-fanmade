@@ -30,6 +30,7 @@ import {
 import {
   autoBuildSquadLineup,
   evaluateAndApplyTrade,
+  evaluateBotTradeDecision,
 } from '@shared/squadValidator';
 import { createMatchState } from '@shared/matchEngine';
 import {
@@ -89,6 +90,23 @@ function buildAllAutoSquads(
       : empty[f.code];
   }
   return next;
+}
+
+function rebaseLineupAfterTrade(lineup: SquadLineup, outgoingId: string, incomingId: string, roster: SquadLineup['playingXI']): SquadLineup {
+  const rosterIds = new Set(roster);
+  const replace = (id: string | null) => id === outgoingId ? incomingId : id;
+  return {
+    ...lineup,
+    playingXI: lineup.playingXI.map((id) => id === outgoingId ? incomingId : id).filter((id) => rosterIds.has(id)),
+    playingSlots: lineup.playingSlots?.map((id) => id === outgoingId ? incomingId : id),
+    captainId: replace(lineup.captainId),
+    viceCaptainId: replace(lineup.viceCaptainId),
+    wicketkeeperId: replace(lineup.wicketkeeperId),
+    impactPool: lineup.impactPool.filter((id) => id !== outgoingId),
+    powerplayBowlers: lineup.powerplayBowlers.filter((id) => id !== outgoingId),
+    deathBowlers: lineup.deathBowlers.filter((id) => id !== outgoingId),
+    bowlingOrderPlan: lineup.bowlingOrderPlan.filter((id) => id !== outgoingId),
+  };
 }
 
 export const App: React.FC = () => {
@@ -466,6 +484,23 @@ export const App: React.FC = () => {
       status: 'pending',
       reason: 'Awaiting the receiving team’s decision.',
     };
+    if (soloAuction.teams[proposal.toFranchise].isAI) {
+      const decision = evaluateBotTradeDecision(full, soloAuction.teams, playerMap, soloAuction.config.mode);
+      if (decision.accepted && decision.updatedTeams) {
+        setSoloAuction({ ...soloAuction, teams: decision.updatedTeams });
+        setSquads((prev) => ({
+          ...prev,
+          [proposal.fromFranchise]: rebaseLineupAfterTrade(prev[proposal.fromFranchise], proposal.offeredPlayerId, proposal.requestedPlayerId,
+            decision.updatedTeams![proposal.fromFranchise].roster.map((entry) => entry.playerId)),
+          [proposal.toFranchise]: rebaseLineupAfterTrade(prev[proposal.toFranchise], proposal.requestedPlayerId, proposal.offeredPlayerId,
+            decision.updatedTeams![proposal.toFranchise].roster.map((entry) => entry.playerId)),
+        }));
+        setTrades((prev) => [...prev, { ...full, status: 'accepted', reason: decision.reason }]);
+      } else {
+        setTrades((prev) => [...prev, { ...full, status: 'rejected', reason: decision.reason }]);
+      }
+      return { accepted: true, reason: decision.reason };
+    }
     setTrades((prev) => [...prev, full]);
     return { accepted: true, reason: 'Trade proposal sent. The receiving team can accept or decline it.' };
   };
@@ -487,16 +522,10 @@ export const App: React.FC = () => {
       setSoloAuction(nextAuction);
       setSquads((prev) => ({
         ...prev,
-        [proposal.fromFranchise]: autoBuildSquadLineup(proposal.fromFranchise,
-          updatedTeams[proposal.fromFranchise].roster,
-          playerMap,
-          soloAuction.config.mode
-        ),
-        [proposal.toFranchise]: autoBuildSquadLineup(proposal.toFranchise,
-          updatedTeams[proposal.toFranchise].roster,
-          playerMap,
-          soloAuction.config.mode
-        ),
+        [proposal.fromFranchise]: rebaseLineupAfterTrade(prev[proposal.fromFranchise], proposal.offeredPlayerId,
+          proposal.requestedPlayerId, updatedTeams[proposal.fromFranchise].roster.map((entry) => entry.playerId)),
+        [proposal.toFranchise]: rebaseLineupAfterTrade(prev[proposal.toFranchise], proposal.requestedPlayerId,
+          proposal.offeredPlayerId, updatedTeams[proposal.toFranchise].roster.map((entry) => entry.playerId)),
       }));
       setTrades((prev) => prev.map((trade) => trade.id === tradeId
         ? { ...trade, status: 'accepted', reason: res.reason }
@@ -813,6 +842,7 @@ export const App: React.FC = () => {
             isHost={!mp.room || mp.room.hostClientId === mp.clientId}
             tradingLocked={mp.room?.tradingLocked ?? false}
             onLockTrading={() => { if (mp.room) void mp.lockTrading(); }}
+            allowBotTradeTargets
             onProposeTrade={(proposal) => {
               if (mp.room?.auctionState.phase === 'completed') {
                 void mp.proposeTrade(proposal);

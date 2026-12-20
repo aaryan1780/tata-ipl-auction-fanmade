@@ -6,10 +6,11 @@ import type { AuctionState, FranchiseCode, Player, TradeProposal } from '@shared
 import { TeamBadge } from './TeamBadge';
 import { PlayerPortrait } from './PlayerPortrait';
 
-export function TradingWindow({ auction, user, players, trades, locked, isHost, onLock, onSquads, onTrade, onResolveTrade, onSignFreeAgent, onInspect }: {
+export function TradingWindow({ auction, user, players, trades, locked, isHost, allowBotTargets = true, onLock, onSquads, onTrade, onResolveTrade, onSignFreeAgent, onInspect }: {
   auction: AuctionState; user: FranchiseCode; players: ReadonlyMap<string, Player>; trades: TradeProposal[];
   locked: boolean; onLock: () => void; onSquads: () => void;
   isHost: boolean;
+  allowBotTargets?: boolean;
   onSignFreeAgent: (id: string) => string; onInspect: (player: Player) => void;
   onTrade: (p: Omit<TradeProposal, 'id' | 'status'>) => { accepted: boolean; reason: string };
   onResolveTrade: (tradeId: string, decision: 'accepted' | 'rejected') => void;
@@ -25,7 +26,7 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   const team = auction.teams[user];
   const options = (code: FranchiseCode) => auction.teams[code].roster.map(r => players.get(r.playerId)).filter((p): p is Player => Boolean(p));
-  const tradeTargets = FRANCHISES.filter(f => f.code !== user && !auction.teams[f.code].isExcluded && !auction.teams[f.code].isAI);
+  const tradeTargets = FRANCHISES.filter(f => f.code !== user && !auction.teams[f.code].isExcluded && (allowBotTargets || !auction.teams[f.code].isAI));
   const submit = () => {
     if (!target || !offer || !request) return;
     const result = onTrade({ fromFranchise: user, toFranchise: target, offeredPlayerId: offer, requestedPlayerId: request, cashAdjustmentLakhs: cash });
@@ -77,7 +78,7 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
             className={target === f.code ? 'selected' : ''}
           onClick={() => { setTarget(f.code); setRequest(''); }}>
             <TeamBadge franchise={f.code} size="sm" /><span><strong>{f.code}</strong><small>{f.name}</small></span>
-          </button>)}</div> : <p className="trade-no-opponents">No other player-managed teams are currently available in this room.</p>}
+          </button>)}</div> : <p className="trade-no-opponents">{allowBotTargets ? 'No other active teams are currently available.' : 'No other player-managed teams are currently available in this room.'}</p>}
       </section>
       {target && <div className="trade-route-card"><div><TeamBadge franchise={user} size="sm" /><span><small>Your franchise</small><strong>{FRANCHISE_MAP[user].name}</strong></span></div>
         <ArrowLeftRight size={18} aria-hidden="true" /><div><TeamBadge franchise={target} size="sm" /><span><small>Trade with</small><strong>{FRANCHISE_MAP[target].name}</strong></span></div></div>}

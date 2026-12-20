@@ -12,7 +12,7 @@ import {
 import { pickAIRecallCandidate, pickNextAIBidder } from '../shared/aiManager.js';
 import { FRANCHISES } from '../shared/constants.js';
 import { createTournamentState, simulateLeagueStage, simulateSingleFixture } from '../shared/tournamentEngine.js';
-import { evaluateAndApplyTrade, validateSquadLineup } from '../shared/squadValidator.js';
+import { evaluateAndApplyTrade, evaluateBotTradeDecision, validateSquadLineup } from '../shared/squadValidator.js';
 import { SeededRNG } from '../shared/rng.js';
 import { createEmptySquads } from '../shared/saveSystem.js';
 import { autoBuildSquadLineup } from '../shared/squadValidator.js';
@@ -654,8 +654,13 @@ export class RoomManager {
     const sender = room.participants[clientId]?.franchise;
     if (!sender || sender !== offer.fromFranchise || sender === offer.toFranchise) return { ok: false, error: 'Invalid sending franchise.' };
     if (room.auctionState.teams[offer.toFranchise]?.isExcluded) return { ok: false, error: 'That franchise is not active in this room.' };
-    if (room.auctionState.teams[offer.toFranchise]?.isAI) return { ok: false, error: 'Trade requests can only be sent to a player-managed team.' };
-    room.trades.push({ ...offer, id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: 'pending', reason: 'Awaiting the receiving team’s decision.' });
+    const trade: TradeProposal = { ...offer, id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: 'pending', reason: 'Awaiting the receiving team’s decision.' };
+    if (room.auctionState.teams[offer.toFranchise].isAI) {
+      const decision = evaluateBotTradeDecision(trade, room.auctionState.teams, this.playerMap, room.config.mode);
+      if (decision.accepted && decision.updatedTeams) this.applyAcceptedTrade(room, trade, decision.updatedTeams, decision.reason);
+      else { trade.status = 'rejected'; trade.reason = decision.reason; }
+    }
+    room.trades.push(trade);
     this.persistAndEmit(room);
     return { ok: true };
   }
@@ -680,9 +685,16 @@ export class RoomManager {
       this.persistAndEmit(room);
       return { ok: true };
     }
-    room.auctionState = { ...room.auctionState, teams: result.updatedTeams };
+    this.applyAcceptedTrade(room, trade, result.updatedTeams, result.reason);
+    this.persistAndEmit(room);
+    return { ok: true };
+  }
+
+  private applyAcceptedTrade(room: MultiplayerRoomState, trade: TradeProposal,
+    updatedTeams: MultiplayerRoomState['auctionState']['teams'], reason: string): void {
+    room.auctionState = { ...room.auctionState, teams: updatedTeams };
     trade.status = 'accepted';
-    trade.reason = result.reason;
+    trade.reason = reason;
     for (const [franchise, outgoing, incoming] of [
       [trade.fromFranchise, trade.offeredPlayerId, trade.requestedPlayerId],
       [trade.toFranchise, trade.requestedPlayerId, trade.offeredPlayerId],
@@ -697,8 +709,6 @@ export class RoomManager {
     }
     room.confirmedSquads = room.confirmedSquads.filter((code) => code !== trade.fromFranchise && code !== trade.toFranchise);
     room.tournament = null;
-    this.persistAndEmit(room);
-    return { ok: true };
   }
 
   startTournament(roomCode: string, clientId: string): { ok: boolean; error?: string } {
@@ -708,7 +718,8 @@ export class RoomManager {
     const activeCodes = FRANCHISES.filter((f) => !room.auctionState.teams[f.code].isExcluded).map((f) => f.code);
     const unconfirmed = activeCodes.filter((code) => !room.auctionState.teams[code].isAI && !room.confirmedSquads.includes(code));
     if (unconfirmed.length) return { ok: false, error: `Waiting for confirmed lineups: ${unconfirmed.join(', ')}.` };
-    room.tournament = createTournamentState({ id: `season_${Date.now()}`, mode: room.config.mode, seed: room.config.seed, franchises: activeCodes });
+    room.tournament = createTournamentState({ id: `season_${Date.now()}`, mode: room.config.mode,
+      seed: this.rng.int(1, 2_147_483_647), franchises: activeCodes });
     room.tradingLocked = true;
     this.persistAndEmit(room);
     return { ok: true };
