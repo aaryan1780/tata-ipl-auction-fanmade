@@ -318,8 +318,17 @@ export const App: React.FC = () => {
         setUserFranchise(myPart.franchise);
       }
       setAuctionMode(mp.room.config.mode);
+      setInitialSquadPage('trading');
+      setView('squads');
     }
   }, [mp.room, mp.clientId, view]);
+
+  useEffect(() => {
+    if (!mp.room && soloAuction?.phase === 'completed' && view === 'auction') {
+      setInitialSquadPage('trading');
+      setView('squads');
+    }
+  }, [mp.room, soloAuction?.phase, view]);
 
   useEffect(() => {
     if (!mp.room || mp.room.auctionState.phase !== 'completed' || (view !== 'squads' && view !== 'tournament')) return;

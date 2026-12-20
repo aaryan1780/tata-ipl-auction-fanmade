@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? onNavigate(isMultiplayer ? 'multiplayer' : 'auction')
                 : onNavigate('menu')
             }
-            className="hidden truncate text-sm font-medium text-slate-200 hover:text-white sm:inline-block"
+            className="header-brand-title hidden whitespace-nowrap text-sm font-medium text-slate-200 hover:text-white sm:inline-block"
           >
             {isArena ? 'Arena Console' : 'VITBPL Auction'}
           </button>
@@ -126,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Compact Desktop Quick Nav when outside Arena */}
           {!isArena && (
-            <nav aria-label="Primary" className="ml-2 hidden items-center gap-1 md:flex">
+            <nav aria-label="Primary" className="ml-2 hidden items-center gap-1 2xl:flex">
               <button type="button" className="nav-link" onClick={() => onNavigate('menu')}>Play</button>
               <div className="relative">
                 <button type="button" className="nav-link" aria-expanded={auctionMenuOpen}

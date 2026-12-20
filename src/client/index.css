@@ -557,8 +557,10 @@ dialog::backdrop {
 
 /* Reference-inspired landing page and room controls */
 .site-header { height: 64px; background: #12171c; border-color: #30343a; }
-.site-header > div { max-width: 1160px; margin-inline: auto; padding-inline: 20px; }
+.site-header > div { max-width: 1600px; margin-inline: auto; padding-inline: 20px; }
 .site-header button { cursor: pointer; }
+.site-header .header-brand-title { flex: 0 0 auto; }
+.site-header nav[aria-label="Primary"] { white-space: nowrap; }
 .site-header .nav-link { padding: 5px 10px; font-size: 13px; color: #c8d1dd; font-weight: 600; border-radius: 6px; }
 .site-header .nav-link:hover { background: #252d36; color: #fff; }
 .nav-auction-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 155px; padding: 5px; border: 1px solid #39434e; border-radius: 9px; background: #1a2027; box-shadow: 0 8px 18px #0005; }
@@ -566,6 +568,9 @@ dialog::backdrop {
 .nav-play, .home-console .home-primary { background: #ff6b00; color: #11151a; font-weight: 800; }
 .nav-play { border-radius: 9px; padding: 10px 16px; font-size: 14px; }
 .nav-menu-toggle { display: none; padding: 9px; border: 1px solid #343b44; border-radius: 8px; color: #dce3ec; }
+@media (min-width: 768px) and (max-width: 1535px) {
+  .nav-menu-toggle { display: inline-flex; }
+}
 .site-menu { position: absolute; right: 16px; top: calc(100% + 5px); background: #1a2027; border: 1px solid #353e49; border-radius: 12px; padding: 6px; display: grid; min-width: 170px; box-shadow: 0 12px 25px #0006; }
 .site-menu button { text-align: left; padding: 9px 12px; border-radius: 6px; color: #d8e0ea; font-size: 14px; }
 .site-menu button:hover { background: #303640; }
