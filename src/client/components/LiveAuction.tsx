@@ -1,7 +1,7 @@
 import { BOT_DIFFICULTIES, BOT_DIFFICULTY_DESCRIPTIONS } from '@shared/botDifficulty';
 import { getPrimaryStats } from '@shared/primaryStats';
 import { BidTimerSelect } from './BidTimerSelect';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   ChevronDown, ChevronLeft, ChevronRight,
@@ -51,6 +51,7 @@ interface LiveAuctionProps {
   multiplayerRoom?: MultiplayerRoomState | null;
   clientId?: string;
   mpError?: string | null;
+  onDismissMpError?: () => void;
   announcerEnabled?: boolean;
   settings: UserSettings;
   onSettings: (settings: UserSettings) => void;
@@ -88,7 +89,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
   isMultiplayer,
   multiplayerRoom,
   clientId,
-  mpError, onSendChat, onDeleteRoom,
+  mpError, onDismissMpError, onSendChat, onDeleteRoom,
   onPlaceBid,
   onPass,
   onTogglePause,
@@ -120,6 +121,19 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
     return next;
   });
   const [recallFilter, setRecallFilter] = useState('');  const [feedTab, setFeedTab] = useState<'activity' | 'chat'>('activity');  const [chatDraft, setChatDraft] = useState('');  const [chatError, setChatError] = useState('');
+  const [auctionNotice, setAuctionNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mpError) {
+      setAuctionNotice(null);
+      return;
+    }
+    setAuctionNotice(mpError);
+    const timeout = window.setTimeout(() => {
+      setAuctionNotice(null);
+      onDismissMpError?.();
+    }, 2000);
+    return () => window.clearTimeout(timeout);
+  }, [mpError, onDismissMpError]);
 
   const rules = AUCTION_MODE_RULES[auctionState.config.mode];
   const isHost = !isMultiplayer || multiplayerRoom?.hostClientId === clientId;
@@ -548,11 +562,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
         </div>
       </div>
 
-      {mpError && (
-        <div className="mb-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs text-rose-300">
-          {mpError}
-        </div>
-      )}
+      {auctionNotice && <div className="auction-notice-toast" role="alert" aria-live="assertive">{auctionNotice}</div>}
 
       {/* 3-Column Desktop Broadcast Layout */}
       <div className={`arena-layout ${clubsCollapsed ? 'clubs-collapsed' : ''} ${activityCollapsed ? 'activity-collapsed' : ''}`}>
@@ -682,51 +692,16 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
               : undefined
           }
         >
-          {/* SOLD / UNSOLD Animated Overlay */}
-          {(auctionState.phase === 'sold_reveal' || auctionState.phase === 'unsold_reveal') &&
-            auctionState.lastResolution && (
+          {/* Keep the unsold prompt in the bidding panel. Sold details live in the single celebration overlay above. */}
+          {auctionState.phase === 'unsold_reveal' && auctionState.lastResolution && (
               <div className="animate-gavel mb-5 flex flex-col items-center justify-center rounded-2xl border-2 border-amber-400/60 bg-slate-950/95 p-6 text-center shadow-2xl">
-                {auctionState.lastResolution.status === 'sold' &&
-                auctionState.lastResolution.winningTeam ? (
-                  <>
-                    <span className="rounded-full bg-emerald-500/20 px-4 py-1 font-display text-sm font-bold uppercase tracking-widest text-emerald-300 border border-emerald-400/40">
-                      SOLD! HAMMER DOWN
-                    </span>
-                    <div className="mt-3 flex items-center gap-3">
-                      <TeamBadge
-                        franchise={auctionState.lastResolution.winningTeam}
-                        size="lg"
-                      />
-                      <div className="text-left">
-                        <div className="font-display text-2xl font-extrabold text-white">
-                          {auctionState.lastResolution.playerName}
-                        </div>
-                        <div className="text-sm text-amber-300">
-                          Acquired by{' '}
-                          <strong>
-                            {FRANCHISE_MAP[auctionState.lastResolution.winningTeam].name}
-                          </strong>{' '}
-                          for{' '}
-                          <strong className="font-mono-num">
-                            {formatCurrencyLakhs(auctionState.lastResolution.priceLakhs)}
-                          </strong>
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <span className="rounded-full bg-rose-500/20 px-4 py-1 font-display text-sm font-bold uppercase tracking-widest text-rose-300 border border-rose-400/40">
-                      UNSOLD
-                    </span>
-                    <div className="mt-2 font-display text-2xl font-bold text-white">
-                      {auctionState.lastResolution.playerName}
-                    </div>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Added to the Accelerated Unsold Recall Pool
-                    </p>
-                  </>
-                )}
+                <span className="rounded-full bg-rose-500/20 px-4 py-1 font-display text-sm font-bold uppercase tracking-widest text-rose-300 border border-rose-400/40">
+                  UNSOLD
+                </span>
+                <div className="mt-2 font-display text-2xl font-bold text-white">
+                  {auctionState.lastResolution.playerName}
+                </div>
+                <p className="mt-1 text-xs text-slate-400">Added to the Accelerated Unsold Recall Pool</p>
 
                 {isHost && (
                   <button
@@ -738,7 +713,7 @@ export const LiveAuction: React.FC<LiveAuctionProps> = ({
                   </button>
                 )}
               </div>
-            )}
+          )}
 
           {activePlayer ? (
             <>

@@ -4,6 +4,7 @@ import { AUCTION_MODE_RULES, FRANCHISES, FRANCHISE_MAP, formatCurrencyLakhs } fr
 import { getOverseasCount } from '@shared/auctionEngine';
 import type { AuctionState, FranchiseCode, Player, TradeProposal } from '@shared/types';
 import { TeamBadge } from './TeamBadge';
+import { PlayerPortrait } from './PlayerPortrait';
 
 export function TradingWindow({ auction, user, players, trades, locked, isHost, onLock, onSquads, onTrade, onResolveTrade, onSignFreeAgent, onInspect }: {
   auction: AuctionState; user: FranchiseCode; players: ReadonlyMap<string, Player>; trades: TradeProposal[];
@@ -24,6 +25,7 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   const team = auction.teams[user];
   const options = (code: FranchiseCode) => auction.teams[code].roster.map(r => players.get(r.playerId)).filter((p): p is Player => Boolean(p));
+  const tradeTargets = FRANCHISES.filter(f => f.code !== user && !auction.teams[f.code].isExcluded && !auction.teams[f.code].isAI);
   const submit = () => {
     if (!target || !offer || !request) return;
     const result = onTrade({ fromFranchise: user, toFranchise: target, offeredPlayerId: offer, requestedPlayerId: request, cashAdjustmentLakhs: cash });
@@ -48,8 +50,8 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
         {feedback && <p role="status">{feedback}</p>}
         {trades.length ? trades.map(t => <div key={t.id} className="trade-history-row"><strong>{t.fromFranchise} → {t.toFranchise}</strong>
           <span>{players.get(t.offeredPlayerId)?.name} ↔ {players.get(t.requestedPlayerId)?.name}</span>
-          <small>{t.status}{t.reason ? ` · ${t.reason}` : ''}</small>
-          {t.status === 'pending' && (t.toFranchise === user || (isHost && auction.teams[t.toFranchise].isAI)) && <div className="trade-response-actions" aria-label={`Decision for ${t.toFranchise} trade offer`}>
+          <small>{t.status === 'pending' && t.toFranchise === user ? 'Incoming offer · Your decision required' : t.status}{t.status !== 'pending' && t.reason ? ` · ${t.reason}` : ''}</small>
+          {t.status === 'pending' && t.toFranchise === user && <div className="trade-response-actions" aria-label={`Decision for ${t.toFranchise} trade offer`}>
             <span>{FRANCHISE_MAP[t.toFranchise].name} decision</span>
             <button type="button" className="trade-primary" onClick={() => onResolveTrade(t.id, 'accepted')}><Check size={14} /> Accept</button>
             <button type="button" onClick={() => onResolveTrade(t.id, 'rejected')}><X size={14} /> Decline</button>
@@ -70,19 +72,19 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
       <header><h2><ArrowLeftRight size={20} /> Propose trade offer</h2><button onClick={() => setOpen(false)} aria-label="Close trade offer"><X size={20} /></button></header>
       <section className="trade-opponent-picker" aria-label="Choose a franchise to trade with">
         <div className="trade-picker-heading"><strong>Choose the other franchise</strong><small>Select a team to build your offer</small></div>
-        <div className="trade-opponent-grid">{FRANCHISES.filter(f => f.code !== user && !auction.teams[f.code].isExcluded).map(f =>
+        {tradeTargets.length ? <div className="trade-opponent-grid">{tradeTargets.map(f =>
           <button type="button" key={f.code} aria-pressed={target === f.code}
             className={target === f.code ? 'selected' : ''}
-            onClick={() => { setTarget(f.code); setRequest(''); }}>
+          onClick={() => { setTarget(f.code); setRequest(''); }}>
             <TeamBadge franchise={f.code} size="sm" /><span><strong>{f.code}</strong><small>{f.name}</small></span>
-          </button>)}</div>
+          </button>)}</div> : <p className="trade-no-opponents">No other player-managed teams are currently available in this room.</p>}
       </section>
       {target && <div className="trade-route-card"><div><TeamBadge franchise={user} size="sm" /><span><small>Your franchise</small><strong>{FRANCHISE_MAP[user].name}</strong></span></div>
         <ArrowLeftRight size={18} aria-hidden="true" /><div><TeamBadge franchise={target} size="sm" /><span><small>Trade with</small><strong>{FRANCHISE_MAP[target].name}</strong></span></div></div>}
-      <div className="trade-fields"><label>Offer from your squad<select value={offer} onChange={e => setOffer(e.target.value)}><option value="">Select player</option>
-        {options(user).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-        <label>Request from opponent<select disabled={!target} value={request} onChange={e => setRequest(e.target.value)}><option value="">Select player</option>
-          {target && options(target).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
+      <div className="trade-fields">
+        <TradePlayerPicker title="Your offer" hint={`${FRANCHISE_MAP[user].name} gives`} players={options(user)} selectedId={offer} onSelect={setOffer} />
+        <TradePlayerPicker title="Your request" hint={target ? `${FRANCHISE_MAP[target].name} gives` : 'Choose a team first'} players={target ? options(target) : []} selectedId={request} onSelect={setRequest} disabled={!target} />
+      </div>
       <div className="trade-cash"><label>Purse cash adjustment <strong>₹{(cash / 100).toFixed(2)} Cr</strong>
         <input type="range" min={-500} max={1000} step={25} value={cash} onChange={e => setCash(Number(e.target.value))} /></label>
         <div><span>Ask for cash</span><span>Even swap</span><span>Offer cash</span></div></div>
@@ -90,4 +92,23 @@ export function TradingWindow({ auction, user, players, trades, locked, isHost, 
       <footer><button onClick={() => setOpen(false)}>Cancel</button><button className="trade-primary" disabled={!target || !offer || !request} onClick={submit}>Send trade proposal</button></footer>
     </dialog>}
   </div>;
+}
+
+function TradePlayerPicker({ title, hint, players, selectedId, onSelect, disabled = false }: {
+  title: string; hint: string; players: Player[]; selectedId: string; onSelect: (playerId: string) => void; disabled?: boolean;
+}) {
+  const selected = players.find((player) => player.id === selectedId);
+  return <section className={`trade-player-picker${disabled ? ' disabled' : ''}`}>
+    <div className="trade-player-picker-heading"><strong>{title}</strong><small>{hint}</small></div>
+    {selected ? <div className="trade-selected-player"><PlayerPortrait player={selected} /><span><strong>{selected.name}</strong><small>{selected.role} · OVR {selected.derivedRatings.overall}</small></span>
+      <button type="button" onClick={() => onSelect('')}>Change</button></div>
+      : <div className="trade-player-options">
+        <label className="visually-hidden">Select player for {title}</label>
+        <select aria-label={`Select player for ${title}`} disabled={disabled || !players.length} value="" onChange={(event) => onSelect(event.target.value)}>
+          <option value="">{disabled ? 'Select a team first' : players.length ? 'Choose a player' : 'No players available'}</option>
+          {players.map((player) => <option key={player.id} value={player.id}>{player.name} · {player.role} · OVR {player.derivedRatings.overall}</option>)}
+        </select>
+        <p>{players.length ? `${players.length} players available · pick one to review before sending` : 'This squad has no available players.'}</p>
+      </div>}
+  </section>;
 }

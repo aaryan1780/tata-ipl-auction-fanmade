@@ -654,6 +654,7 @@ export class RoomManager {
     const sender = room.participants[clientId]?.franchise;
     if (!sender || sender !== offer.fromFranchise || sender === offer.toFranchise) return { ok: false, error: 'Invalid sending franchise.' };
     if (room.auctionState.teams[offer.toFranchise]?.isExcluded) return { ok: false, error: 'That franchise is not active in this room.' };
+    if (room.auctionState.teams[offer.toFranchise]?.isAI) return { ok: false, error: 'Trade requests can only be sent to a player-managed team.' };
     room.trades.push({ ...offer, id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, status: 'pending', reason: 'Awaiting the receiving team’s decision.' });
     this.persistAndEmit(room);
     return { ok: true };
@@ -665,8 +666,7 @@ export class RoomManager {
     const trade = room.trades.find((item) => item.id === tradeId && item.status === 'pending');
     if (!trade) return { ok: false, error: 'This trade is no longer pending.' };
     const receiver = room.participants[clientId]?.franchise;
-    const isHostRespondingForBot = clientId === room.hostClientId && room.auctionState.teams[trade.toFranchise].isAI;
-    if (receiver !== trade.toFranchise && !isHostRespondingForBot) return { ok: false, error: 'Only the receiving team can decide this offer.' };
+    if (receiver !== trade.toFranchise) return { ok: false, error: 'Only the receiving team can decide this offer.' };
     if (decision === 'rejected') {
       trade.status = 'rejected';
       trade.reason = 'Declined by the receiving team.';

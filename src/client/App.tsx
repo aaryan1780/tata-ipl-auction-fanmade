@@ -165,6 +165,7 @@ export const App: React.FC = () => {
 
   // Multiplayer Socket.IO hook
   const mp = useSocketRoom();
+  const dismissMpError = useCallback(() => mp.setError(null), [mp.setError]);
   const isMultiplayerView = view === 'multiplayer' && Boolean(mp.room);
   useEffect(() => {
     if (view === 'multiplayer' && !mp.room) setView('menu');
@@ -732,6 +733,7 @@ export const App: React.FC = () => {
             onSendChat={mp.sendChatMessage}
             clientId={mp.clientId}
             mpError={mp.error}
+            onDismissMpError={dismissMpError}
             onPlaceBid={() => {
               if (isMultiplayerView) {
                 void mp.placeMultiplayerBid();
