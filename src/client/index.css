@@ -488,6 +488,10 @@ dialog::backdrop {
 .trade-primary { background: #ff7300 !important; color: #111820; border-color: #ff7300 !important; }
 .trade-primary:disabled, .trading-actions button:disabled { opacity: .5; cursor: not-allowed; }
 .trade-history h3 { color: #a7b6c8; font-size: 12px; text-transform: uppercase; font-weight: 800; margin-bottom: 7px; }
+.trade-response-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.trade-response-actions > span { color: #a7b6c8; font-size: 11px; font-weight: 700; }
+.trade-response-actions button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border: 1px solid #35404b; border-radius: 7px; color: #e8edf5; background: #202833; font-weight: 700; }
+.trade-response-actions button.trade-primary { color: #111820; }
 .trade-empty { border-style: dashed; text-align: center; padding: 30px 12px; }
 .trade-empty button { margin: 10px auto 0; color: #ffad59; }
 .trade-continue { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(110deg,#30221b,#1a212a); }

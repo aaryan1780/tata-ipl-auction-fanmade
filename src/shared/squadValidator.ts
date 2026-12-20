@@ -472,26 +472,6 @@ export function evaluateAndApplyTrade(
     return { accepted: false, reason: `${toTeam.franchise} would exceed overseas squad limit.` };
   }
 
-  // If receiving team is AI, evaluate trade fairness
-  if (toTeam.isAI) {
-    const toWkCount = newToRoster.filter((r) => playerMap.get(r.playerId)?.isWicketkeeper).length;
-    if (toWkCount === 0 && requestedPlayer.isWicketkeeper) {
-      return {
-        accepted: false,
-        reason: `${toTeam.franchise} declined: cannot trade away their only wicketkeeper.`,
-      };
-    }
-
-    const offeredScore = offeredPlayer.derivedRatings.overall + proposal.cashAdjustmentLakhs / 120;
-    const requestedScore = requestedPlayer.derivedRatings.overall;
-    if (offeredScore + 1.5 < requestedScore) {
-      return {
-        accepted: false,
-        reason: `${toTeam.franchise} declined: valuation gap too large (${offeredPlayer.name} vs ${requestedPlayer.name}).`,
-      };
-    }
-  }
-
   return {
     accepted: true,
     reason: 'Trade accepted and processed.',

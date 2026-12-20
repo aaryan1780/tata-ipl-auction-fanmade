@@ -38,6 +38,7 @@ interface SquadManagerProps {
     accepted: boolean;
     reason: string;
   };
+  onResolveTrade: (tradeId: string, decision: 'accepted' | 'rejected') => void;
   onInspectPlayer: (player: Player) => void;
   onSignFreeAgent: (playerId: string) => string;
   onLaunchTournament: () => void;
@@ -52,6 +53,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
   playerMap,
   onUpdateLineup,
   onProposeTrade,
+  onResolveTrade,
   onInspectPlayer,
   onSignFreeAgent,
   onLaunchTournament,
@@ -105,6 +107,7 @@ export const SquadManager: React.FC<SquadManagerProps> = ({
       <div className="operations-steps"><span className={page === 'trading' ? 'active' : ''}>1 · Trade</span>
         <span className={page === 'squads' ? 'active' : ''}>2 · Set XI</span><span>3 · Simulate</span></div>
       {page === 'trading' && <TradingWindow auction={auctionState} user={userFranchise} players={playerMap} trades={trades}
+        onResolveTrade={onResolveTrade}
         onSignFreeAgent={onSignFreeAgent} onInspect={onInspectPlayer}
         locked={locked} onLock={() => setLocked(true)} onSquads={() => setPage('squads')} onTrade={onProposeTrade} />}
       {page === 'players' && <div className="inventory-grid">{userRosterPlayersForDisplay(auctionState, userFranchise, playerMap).map(p =>

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, Lock, X } from 'lucide-react';
+import { ArrowLeftRight, Check, Lock, X } from 'lucide-react';
 import { AUCTION_MODE_RULES, FRANCHISES, FRANCHISE_MAP, formatCurrencyLakhs } from '@shared/constants';
 import { getOverseasCount } from '@shared/auctionEngine';
 import type { AuctionState, FranchiseCode, Player, TradeProposal } from '@shared/types';
 import { TeamBadge } from './TeamBadge';
 
-export function TradingWindow({ auction, user, players, trades, locked, onLock, onSquads, onTrade, onSignFreeAgent, onInspect }: {
+export function TradingWindow({ auction, user, players, trades, locked, onLock, onSquads, onTrade, onResolveTrade, onSignFreeAgent, onInspect }: {
   auction: AuctionState; user: FranchiseCode; players: ReadonlyMap<string, Player>; trades: TradeProposal[];
   locked: boolean; onLock: () => void; onSquads: () => void;
   onSignFreeAgent: (id: string) => string; onInspect: (player: Player) => void;
   onTrade: (p: Omit<TradeProposal, 'id' | 'status'>) => { accepted: boolean; reason: string };
+  onResolveTrade: (tradeId: string, decision: 'accepted' | 'rejected') => void;
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'trades' | 'agents'>('trades');
@@ -45,7 +46,13 @@ export function TradingWindow({ auction, user, players, trades, locked, onLock, 
       <section className="trade-history"><h3>Trade history ({trades.length})</h3>
         {feedback && <p role="status">{feedback}</p>}
         {trades.length ? trades.map(t => <div key={t.id} className="trade-history-row"><strong>{t.fromFranchise} → {t.toFranchise}</strong>
-          <span>{players.get(t.offeredPlayerId)?.name} ↔ {players.get(t.requestedPlayerId)?.name}</span><small>{t.status}</small></div>) :
+          <span>{players.get(t.offeredPlayerId)?.name} ↔ {players.get(t.requestedPlayerId)?.name}</span>
+          <small>{t.status}{t.reason ? ` · ${t.reason}` : ''}</small>
+          {t.status === 'pending' && <div className="trade-response-actions" aria-label={`Decision for ${t.toFranchise} trade offer`}>
+            <span>{FRANCHISE_MAP[t.toFranchise].name} decision</span>
+            <button type="button" className="trade-primary" onClick={() => onResolveTrade(t.id, 'accepted')}><Check size={14} /> Accept</button>
+            <button type="button" onClick={() => onResolveTrade(t.id, 'rejected')}><X size={14} /> Decline</button>
+          </div>}</div>) :
           <div className="trade-empty"><strong>No trades yet</strong><p>Swap players or purse cash with another franchise.</p>
             {!locked && <button onClick={() => setOpen(true)}>Propose your first trade</button>}</div>}
       </section>}

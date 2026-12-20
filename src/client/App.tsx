@@ -453,31 +453,48 @@ export const App: React.FC = () => {
       ...proposal,
       id: `tr_${Date.now()}`,
       status: 'pending',
+      reason: 'Awaiting the receiving team’s decision.',
     };
-    const res = evaluateAndApplyTrade(full, soloAuction.teams, playerMap, soloAuction.config.mode);
+    setTrades((prev) => [...prev, full]);
+    return { accepted: true, reason: 'Trade proposal sent. The receiving team can accept or decline it.' };
+  };
+
+  const handleResolveTrade = (tradeId: string, decision: 'accepted' | 'rejected') => {
+    if (!soloAuction) return;
+    const proposal = trades.find((trade) => trade.id === tradeId && trade.status === 'pending');
+    if (!proposal) return;
+    if (decision === 'rejected') {
+      setTrades((prev) => prev.map((trade) => trade.id === tradeId
+        ? { ...trade, status: 'rejected', reason: 'Declined by the receiving team.' }
+        : trade));
+      return;
+    }
+    const res = evaluateAndApplyTrade(proposal, soloAuction.teams, playerMap, soloAuction.config.mode);
     if (res.accepted && res.updatedTeams) {
-      const nextAuction: AuctionState = { ...soloAuction, teams: res.updatedTeams };
+      const updatedTeams = res.updatedTeams;
+      const nextAuction: AuctionState = { ...soloAuction, teams: updatedTeams };
       setSoloAuction(nextAuction);
       setSquads((prev) => ({
         ...prev,
-        [proposal.fromFranchise]: autoBuildSquadLineup(
-          proposal.fromFranchise,
-          res.updatedTeams![proposal.fromFranchise].roster,
+        [proposal.fromFranchise]: autoBuildSquadLineup(proposal.fromFranchise,
+          updatedTeams[proposal.fromFranchise].roster,
           playerMap,
           soloAuction.config.mode
         ),
-        [proposal.toFranchise]: autoBuildSquadLineup(
-          proposal.toFranchise,
-          res.updatedTeams![proposal.toFranchise].roster,
+        [proposal.toFranchise]: autoBuildSquadLineup(proposal.toFranchise,
+          updatedTeams[proposal.toFranchise].roster,
           playerMap,
           soloAuction.config.mode
         ),
       }));
-      setTrades((prev) => [...prev, { ...full, status: 'accepted', reason: res.reason }]);
+      setTrades((prev) => prev.map((trade) => trade.id === tradeId
+        ? { ...trade, status: 'accepted', reason: res.reason }
+        : trade));
     } else {
-      setTrades((prev) => [...prev, { ...full, status: 'rejected', reason: res.reason }]);
+      setTrades((prev) => prev.map((trade) => trade.id === tradeId
+        ? { ...trade, status: 'rejected', reason: `Cannot complete trade: ${res.reason}` }
+        : trade));
     }
-    return { accepted: res.accepted, reason: res.reason };
   };
 
   const handleLaunchTournament = () => {
@@ -755,6 +772,7 @@ export const App: React.FC = () => {
               setSquads((prev) => ({ ...prev, [fc]: lineup }))
             }
             onProposeTrade={handleProposeTrade}
+            onResolveTrade={handleResolveTrade}
             onSignFreeAgent={handleSignFreeAgent}
             onInspectPlayer={(p) => setInspectPlayer(p)}
             onLaunchTournament={handleLaunchTournament}
